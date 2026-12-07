@@ -133,14 +133,18 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
 .player .btn{min-width:92px}
 .player input[type=range]{flex:1 1 200px;min-width:140px}
 .player .clock{font-size:1rem;font-weight:500;min-width:8ch;text-align:right;color:var(--ink)}
+/* Author credit at the foot of every page */
+.credit{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:.75rem;letter-spacing:.02em;color:var(--muted)}
+.credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.credit a:hover{color:var(--ink)}
 
 
 </style>
 
 <div class="shell" data-module="03">
   <nav class="rail" aria-label="Lessons">
-    <div class="kicker">Module 3 · The ship</div>
-    <a class="home-link" href="index.html">← All modules</a>
+    <div class="kicker">Container 3 · The ship</div>
+    <a class="home-link" href="index.html">← All containers</a>
     <ol>
       <li><a class="l" href="#hook"><span class="label">Will it fit?</span><span class="short">Intro</span></a></li>
       <li><a class="l" href="#l1"><span class="label">Inside the hull</span><span class="short">1</span></a></li>
@@ -151,7 +155,7 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
   </nav>
   <main>
     <section class="hero lesson" id="hook">
-      <div class="eyebrow">Container shipping course · Module 3</div>
+      <div class="eyebrow">Container Shipping in a Nutshell · Container 3</div>
       <h1>The Ship</h1>
       <p class="lede" style="max-width:62ch">A bigger ship carries each box more cheaply, but it has to fit through locks, along channels and under cranes. Every generation of container ship has been shaped by one of those limits. Drag the size and see which doors close.</p>
       <div class="panel">
@@ -215,7 +219,7 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
       <div class="cards">
         <div class="card"><h3>Time charter</h3><p>The line hires a crewed ship for months or years and decides where it goes. This is the normal way lines add or shed capacity.</p></div>
         <div class="card"><h3>Bareboat charter</h3><p>The line hires only the hull and provides its own crew and maintenance. It works like a long lease and is often used for financing.</p></div>
-        <div class="card"><h3>Slot charter</h3><p>A line buys space on another line’s ship rather than the whole ship. This is how partners in a vessel-sharing agreement fill each other’s ships (Module 8).</p></div>
+        <div class="card"><h3>Slot charter</h3><p>A line buys space on another line’s ship rather than the whole ship. This is how partners in a vessel-sharing agreement fill each other’s ships (Container 8).</p></div>
       </div>
     </section>
 
@@ -228,6 +232,7 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
       </ul>
       <p class="fine">Content written for this course. Ship dimensions are typical values for each size class, not those of a specific ship. Cost figures are model inputs, not market quotes.</p>
     </section>
+    <p class="credit">Container Shipping in a Nutshell · by Emilio Solanes · <a href="https://github.com/emiliosolanes/container-shipping-in-a-nutshell">GitHub</a></p>
   </main>
 </div>
 
@@ -242,7 +247,7 @@ function isoCheck(s){let sum=0;for(let i=0;i<10;i++){const ch=s[i];sum+=(/[0-9]/
 function initPage(GL){
   const mod=(document.querySelector('[data-module]')||{dataset:{}}).dataset.module||'00';
   $$('[data-cn]').forEach(el=>{const serial=String(mod).padStart(2,'0')+'00'+String(el.dataset.cn).padStart(2,'0');
-    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = module and lesson, boxed check digit.';});
+    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = container and lesson, boxed check digit.';});
   const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','tooltip');document.body.appendChild(pop);
   const G=GL||{};
   const show=b=>{const k=b.dataset.t;pop.innerHTML=`<b>${k}</b>${G[k]||''}`;pop.hidden=false;const r=b.getBoundingClientRect();const w=Math.min(300,innerWidth-32);pop.style.maxWidth=w+'px';
@@ -342,7 +347,7 @@ drawSize();onTheme(drawSize);
 const PARTS=[
  {k:'Bulbous bow',r:[835,170,60,45],t:'The bulb below the waterline creates a wave that partly cancels the bow wave, which saves fuel at the design speed. Many ships built for 24 knots now sail at 16, so some owners have reshaped or replaced their bulbs.'},
  {k:'Cargo holds',r:[160,112,640,85],t:'Below deck, boxes slide into vertical steel cell guides, like files in a cabinet. They stack without lashing, and a crane driver can drop a box into place without anyone on the deck.'},
- {k:'Hatch covers',r:[160,104,640,8],t:'Steel lids close the holds. Boxes on deck stand on them, so a crane must lift off the deck stack and then the hatch cover before it can reach the cargo below. This is one reason stowage order matters so much (Module 4).'},
+ {k:'Hatch covers',r:[160,104,640,8],t:'Steel lids close the holds. Boxes on deck stand on them, so a crane must lift off the deck stack and then the hatch cover before it can reach the cargo below. This is one reason stowage order matters so much (Container 4).'},
  {k:'Deck stacks and lashing bridges',r:[160,40,640,64],t:'On deck, boxes are locked together with twistlocks at each corner and tied down with steel rods. Lashing bridges are raised walkways between bays that let lashers reach the higher tiers. Deck stacks of 9–11 tiers are common on the largest ships.'},
  {k:'Bridge and accommodation',r:[545,0,40,104],t:'On large ships, the bridge sits about a third of the way back from the bow. Placing it there gives the officers a clear view over the boxes ahead, and the space aft can hold more containers. The engine and funnel stay at the stern.'},
  {k:'Engine room and propeller',r:[20,112,140,100],t:'Most container ships have one large slow-speed two-stroke diesel engine that turns a single propeller directly. On the largest ships it can produce more than 50 MW, and the propeller is about 10 m across. Newer ships may also burn LNG or methanol.'},

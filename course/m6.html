@@ -133,6 +133,10 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
 .player .btn{min-width:92px}
 .player input[type=range]{flex:1 1 200px;min-width:140px}
 .player .clock{font-size:1rem;font-weight:500;min-width:8ch;text-align:right;color:var(--ink)}
+/* Author credit at the foot of every page */
+.credit{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:.75rem;letter-spacing:.02em;color:var(--muted)}
+.credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.credit a:hover{color:var(--ink)}
 
 #berthSvg .h{fill:var(--hull)} #berthSvg .h.w{fill:var(--crane)}
 #berthSvg .dk{fill:var(--sea)} #berthSvg .bar{fill:var(--good)}
@@ -144,8 +148,8 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
 
 <div class="shell" data-module="06">
   <nav class="rail" aria-label="Lessons">
-    <div class="kicker">Module 6 · Ports and terminals</div>
-    <a class="home-link" href="index.html">← All modules</a>
+    <div class="kicker">Container 6 · Ports and terminals</div>
+    <a class="home-link" href="index.html">← All containers</a>
     <ol>
       <li><a class="l" href="#hook"><span class="label">Why queues explode</span><span class="short">Intro</span></a></li>
       <li><a class="l" href="#l1"><span class="label">A terminal from above</span><span class="short">1</span></a></li>
@@ -156,7 +160,7 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
   </nav>
   <main>
     <section class="hero lesson" id="hook">
-      <div class="eyebrow">Container shipping course · Module 6</div>
+      <div class="eyebrow">Container Shipping in a Nutshell · Container 6</div>
       <h1>Ports and Terminals</h1>
       <p class="lede" style="max-width:62ch">A terminal that is 60% busy runs smoothly. At 90%, ships start waiting days for a berth. The relationship is not a straight line, and that is why small problems, such as one late ship or a few slow cranes, turn into the queues seen in 2021. Run the berths and watch the waiting time.</p>
       <div class="panel">
@@ -240,6 +244,7 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
       </ul>
       <p class="fine">Content written for this course. The terminal plan is invented. Queue and yard figures come from simplified textbook formulas and are meant to show the shape of the effect, not to plan a real terminal.</p>
     </section>
+    <p class="credit">Container Shipping in a Nutshell · by Emilio Solanes · <a href="https://github.com/emiliosolanes/container-shipping-in-a-nutshell">GitHub</a></p>
   </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
@@ -255,7 +260,7 @@ function isoCheck(s){let sum=0;for(let i=0;i<10;i++){const ch=s[i];sum+=(/[0-9]/
 function initPage(GL){
   const mod=(document.querySelector('[data-module]')||{dataset:{}}).dataset.module||'00';
   $$('[data-cn]').forEach(el=>{const serial=String(mod).padStart(2,'0')+'00'+String(el.dataset.cn).padStart(2,'0');
-    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = module and lesson, boxed check digit.';});
+    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = container and lesson, boxed check digit.';});
   const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','tooltip');document.body.appendChild(pop);
   const G=GL||{};
   const show=b=>{const k=b.dataset.t;pop.innerHTML=`<b>${k}</b>${G[k]||''}`;pop.hidden=false;const r=b.getBoundingClientRect();const w=Math.min(300,innerWidth-32);pop.style.maxWidth=w+'px';

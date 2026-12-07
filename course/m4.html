@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: same course shell as Module 7: lesson rail left, reading column, wide instrument panels. Bay drawings are SVG. */
+/* Layout: same course shell as Container 7: lesson rail left, reading column, wide instrument panels. Bay drawings are SVG. */
 :root{
   --bg:#FFFFFF; --surface:#FFFFFF; --sunk:#FAFAFA; --ink:#0A0A0A; --muted:#666666; --line:#EAEAEA;
   --sea:#0068D6; --sea-soft:#EAF3FF; --crane:#F5A623; --crane-ink:#A35200; --crane-soft:#FFF4E0;
@@ -131,12 +131,15 @@ svg text{font-family:var(--f-mono)}
 .gauge{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted)}
 .gauge strong{font-family:var(--f-mono);font-size:1.2rem;color:var(--ink);font-weight:500}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.credit{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:.75rem;letter-spacing:.02em;color:var(--muted)}
+.credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.credit a:hover{color:var(--ink)}
 </style>
 
 <div class="shell">
   <nav class="rail" aria-label="Lessons">
-    <div class="kicker">Module 4 · Stowage planning</div>
-    <a class="home-link" href="index.html" style="display:inline-block;font-size:.8rem;color:var(--muted);text-decoration:none;margin:4px 0 8px">← All modules</a>
+    <div class="kicker">Container 4 · Stowage planning</div>
+    <a class="home-link" href="index.html" style="display:inline-block;font-size:.8rem;color:var(--muted);text-decoration:none;margin:4px 0 8px">← All containers</a>
     <ol id="toc">
       <li><a href="#hook"><span class="label">Fitting 20,000 boxes</span><span class="short">Intro</span></a></li>
       <li><a href="#l1"><span class="label">Every slot has an address</span><span class="short">1</span></a></li>
@@ -149,9 +152,9 @@ svg text{font-family:var(--f-mono)}
 
   <main>
     <section class="hero lesson" id="hook">
-      <div class="eyebrow">Container Shipping in a Nutshell · Module 4</div>
+      <div class="eyebrow">Container Shipping in a Nutshell · Container 4</div>
       <h1>Stow the Bay</h1>
-      <p class="lede" style="max-width:62ch">A large container ship can call at four ports in four days, discharging and loading thousands of boxes at each. Every box needs a slot that lets it come off at the right port without moving others, keeps the ship stable, respects weight and lashing limits, and keeps dangerous cargo apart. This module teaches you to read a stowage plan, then hands you one bay to plan yourself.</p>
+      <p class="lede" style="max-width:62ch">A large container ship can call at four ports in four days, discharging and loading thousands of boxes at each. Every box needs a slot that lets it come off at the right port without moving others, keeps the ship stable, respects weight and lashing limits, and keeps dangerous cargo apart. This page teaches you to read a stowage plan, then hands you one bay to plan yourself.</p>
     </section>
 
     <!-- L1 -->
@@ -269,6 +272,7 @@ svg text{font-family:var(--f-mono)}
       </ul>
       <p class="fine">The bay, weights and limits in the puzzle are simplified teaching values. Real plans use the ship’s approved stability booklet and lashing software. Content written for this course; all drawings are original.</p>
     </section>
+    <p class="credit">Container Shipping in a Nutshell · by Emilio Solanes · <a href="https://github.com/emiliosolanes/container-shipping-in-a-nutshell">GitHub</a></p>
   </main>
 </div>
 
@@ -277,7 +281,7 @@ svg text{font-family:var(--f-mono)}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
-/* lesson tags: valid ISO 6346 numbers, module 4 */
+/* lesson tags: valid ISO 6346 numbers, container 4 */
 const MAP={};(()=>{let v=10;for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(v%11===0)v++;MAP[c]=v++;}})();
 const checkDigit=s=>{let sum=0;for(let i=0;i<10;i++){const ch=s[i];sum+=(isNaN(ch)?MAP[ch]:+ch)*Math.pow(2,i);}return sum%11%10;};
 $$('[data-cn]').forEach(el=>{const serial='0400'+String(el.dataset.cn).padStart(2,'0');el.innerHTML=`XCSU ${serial}<b>${checkDigit('XCSU'+serial)}</b>`;

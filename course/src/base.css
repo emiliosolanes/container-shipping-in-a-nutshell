@@ -125,3 +125,7 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
 .player .btn{min-width:92px}
 .player input[type=range]{flex:1 1 200px;min-width:140px}
 .player .clock{font-size:1rem;font-weight:500;min-width:8ch;text-align:right;color:var(--ink)}
+/* Author credit at the foot of every page */
+.credit{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:.75rem;letter-spacing:.02em;color:var(--muted)}
+.credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.credit a:hover{color:var(--ink)}

@@ -14,6 +14,6 @@ const tagFor=n=>{const serial=String(n).padStart(2,'0')+'0000';return `XCSU ${se
 const parts=[...new Set(MODS.map(m=>m.part))];
 $('#mods').innerHTML=parts.map(p=>`<section class="part"><h2>${p}</h2><div class="grid">${MODS.filter(m=>m.part===p).map(m=>`
   <a class="mod${m.n===10?' cap':''}" href="${m.u}">
-    <span class="tag"><span class="box">${tagFor(m.n)}</span><span>${m.n===10?'Final game':'Module '+m.n}</span></span>
+    <span class="tag"><span class="box">${tagFor(m.n)}</span><span>${m.n===10?'Final game':'Container '+m.n}</span></span>
     <h3>${m.t}</h3><p>${m.d}</p><ul>${m.k.map(k=>`<li>${k}</li>`).join('')}</ul></a>`).join('')}</div></section>`).join('');
 $('#path').innerHTML=MODS.map(m=>`<a href="${m.u}">${m.n===10?'Final game':m.n+' · '+m.t}</a>`).join('');

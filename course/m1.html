@@ -133,14 +133,18 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
 .player .btn{min-width:92px}
 .player input[type=range]{flex:1 1 200px;min-width:140px}
 .player .clock{font-size:1rem;font-weight:500;min-width:8ch;text-align:right;color:var(--ink)}
+/* Author credit at the foot of every page */
+.credit{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:.75rem;letter-spacing:.02em;color:var(--muted)}
+.credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.credit a:hover{color:var(--ink)}
 
 
 </style>
 
 <div class="shell" data-module="01">
   <nav class="rail" aria-label="Lessons">
-    <div class="kicker">Module 1 · Why the box won</div>
-    <a class="home-link" href="index.html">← All modules</a>
+    <div class="kicker">Container 1 · Why the box won</div>
+    <a class="home-link" href="index.html">← All containers</a>
     <ol>
       <li><a class="l" href="#hook"><span class="label">Two ships, one cargo</span><span class="short">Intro</span></a></li>
       <li><a class="l" href="#l1"><span class="label">What a box costs to ship</span><span class="short">1</span></a></li>
@@ -152,7 +156,7 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
   </nav>
   <main>
     <section class="hero lesson" id="hook">
-      <div class="eyebrow">Container shipping course · Module 1</div>
+      <div class="eyebrow">Container Shipping in a Nutshell · Container 1</div>
       <h1>Why the Box Won</h1>
       <p class="lede" style="max-width:62ch">Until the 1960s, general cargo travelled as sacks, crates, barrels and bales, each lifted by hand or in a sling. A ship could spend as long in port as at sea. A steel box of standard size changed that by turning thousands of awkward items into one object a crane could lift in a minute. Run both ships below and watch where the time goes.</p>
       <div class="panel">
@@ -173,7 +177,7 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
       <h2>What a box costs to ship</h2>
       <div class="prose">
         <p>When Malcom McLean’s converted tanker <em>Ideal-X</em> carried 58 trailer bodies from Newark to Houston in 1956, the cost of loading was estimated at about 16 cents a ton, against almost six dollars for loose cargo. Seventy years later, the effect is easiest to see in the price of things in shops: moving a product across the world in a box usually costs a few percent of what you pay for it, or less.</p>
-        <p>Pick a product and a freight rate. The rate is the price for one 40-foot box from Asia to Northern Europe; Module 7 explains where it comes from.</p>
+        <p>Pick a product and a freight rate. The rate is the price for one 40-foot box from Asia to Northern Europe; Container 7 explains where it comes from.</p>
       </div>
       <div class="panel">
         <div class="panel-head"><h3>Shipping cost inside the shop price</h3><span class="hint">Typical loads and prices, rounded</span></div>
@@ -251,6 +255,7 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
       </ul>
       <p class="fine">Content written for this course. Figures are rounded teaching values from public sources.</p>
     </section>
+    <p class="credit">Container Shipping in a Nutshell · by Emilio Solanes · <a href="https://github.com/emiliosolanes/container-shipping-in-a-nutshell">GitHub</a></p>
   </main>
 </div>
 
@@ -265,7 +270,7 @@ function isoCheck(s){let sum=0;for(let i=0;i<10;i++){const ch=s[i];sum+=(/[0-9]/
 function initPage(GL){
   const mod=(document.querySelector('[data-module]')||{dataset:{}}).dataset.module||'00';
   $$('[data-cn]').forEach(el=>{const serial=String(mod).padStart(2,'0')+'00'+String(el.dataset.cn).padStart(2,'0');
-    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = module and lesson, boxed check digit.';});
+    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = container and lesson, boxed check digit.';});
   const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','tooltip');document.body.appendChild(pop);
   const G=GL||{};
   const show=b=>{const k=b.dataset.t;pop.innerHTML=`<b>${k}</b>${G[k]||''}`;pop.hidden=false;const r=b.getBoundingClientRect();const w=Math.min(300,innerWidth-32);pop.style.maxWidth=w+'px';

@@ -133,14 +133,18 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
 .player .btn{min-width:92px}
 .player input[type=range]{flex:1 1 200px;min-width:140px}
 .player .clock{font-size:1rem;font-weight:500;min-width:8ch;text-align:right;color:var(--ink)}
+/* Author credit at the foot of every page */
+.credit{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:.75rem;letter-spacing:.02em;color:var(--muted)}
+.credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.credit a:hover{color:var(--ink)}
 
 
 </style>
 
 <div class="shell" data-module="08">
   <nav class="rail" aria-label="Lessons">
-    <div class="kicker">Module 8 · Industry and regulation</div>
-    <a class="home-link" href="index.html">← All modules</a>
+    <div class="kicker">Container 8 · Industry and regulation</div>
+    <a class="home-link" href="index.html">← All containers</a>
     <ol>
       <li><a class="l" href="#hook"><span class="label">Merge two lines</span><span class="short">Intro</span></a></li>
       <li><a class="l" href="#l1"><span class="label">Sharing ships</span><span class="short">1</span></a></li>
@@ -151,7 +155,7 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
   </nav>
   <main>
     <section class="hero lesson" id="hook">
-      <div class="eyebrow">Container shipping course · Module 8</div>
+      <div class="eyebrow">Container Shipping in a Nutshell · Container 8</div>
       <h1>Who Runs the Ships</h1>
       <p class="lede" style="max-width:62ch">A generation ago, container shipping was spread across dozens of mid-sized lines. By 2026, the top ten ran about 85% of the world’s fleet, and one company, MSC, ran over a fifth on its own. Mergers built most of that. Pick two lines and merge them to see how a competition regulator would measure the result.</p>
       <div class="panel">
@@ -228,6 +232,7 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
       </ul>
       <p class="fine">Content written for this course. Market shares are from Alphaliner as reported in June 2026 and change every month. HHI here uses global capacity share; regulators look at individual trade lanes, where concentration is usually higher.</p>
     </section>
+    <p class="credit">Container Shipping in a Nutshell · by Emilio Solanes · <a href="https://github.com/emiliosolanes/container-shipping-in-a-nutshell">GitHub</a></p>
   </main>
 </div>
 
@@ -242,7 +247,7 @@ function isoCheck(s){let sum=0;for(let i=0;i<10;i++){const ch=s[i];sum+=(/[0-9]/
 function initPage(GL){
   const mod=(document.querySelector('[data-module]')||{dataset:{}}).dataset.module||'00';
   $$('[data-cn]').forEach(el=>{const serial=String(mod).padStart(2,'0')+'00'+String(el.dataset.cn).padStart(2,'0');
-    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = module and lesson, boxed check digit.';});
+    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = container and lesson, boxed check digit.';});
   const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','tooltip');document.body.appendChild(pop);
   const G=GL||{};
   const show=b=>{const k=b.dataset.t;pop.innerHTML=`<b>${k}</b>${G[k]||''}`;pop.hidden=false;const r=b.getBoundingClientRect();const w=Math.min(300,innerWidth-32);pop.style.maxWidth=w+'px';

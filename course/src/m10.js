@@ -6,7 +6,7 @@ function voyage(rt,kn,extraPort){
   const oneWay=DIST[rt]+2*(PORTS-2)*300,sea=2*oneWay/(kn*24),port=2*PORTS*CALL_D+extraPort,canal=rt==='suez'?2:0,rtd=sea+port+canal+1;
   const f22=220,seaF=sea*(f22*Math.pow(kn/22,3)+6),portF=(port+canal)*5,fuel=seaF+portF;
   const ets=(seaF+portF)*CO2F*0.5;
-  // CII (Module 9 method), annualised from this voyage pattern
+  // CII (Container 9 method), annualised from this voyage pattern
   const dwt=9.5*SIZE+18000,att=fuel*CO2F*1e6/(dwt*2*oneWay),req=1984*Math.pow(dwt,-0.489)*0.89,r=att/req;
   const grade=r<0.83?0:r<0.94?1:r<1.07?2:r<1.19?3:4;
   return {rtd,need:Math.ceil(rtd/7),fuel,ets,grade,transit:oneWay/(kn*24)+2*(PORTS-1)*CALL_D+canal/2};

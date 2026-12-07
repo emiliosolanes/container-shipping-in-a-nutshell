@@ -138,21 +138,24 @@ input[type=range]{width:100%;accent-color:var(--sea)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 @media (max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.credit{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:.75rem;letter-spacing:.02em;color:var(--muted)}
+.credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.credit a:hover{color:var(--ink)}
 </style>
 
 <div class="shell">
   <nav class="rail" aria-label="Lessons">
-    <div class="kicker">Module 7 · Costs &amp; freight rates</div>
-    <a class="home-link" href="index.html" style="display:inline-block;font-size:.8rem;color:var(--muted);text-decoration:none;margin:4px 0 8px">← All modules</a>
+    <div class="kicker">Container 7 · Costs &amp; freight rates</div>
+    <a class="home-link" href="index.html" style="display:inline-block;font-size:.8rem;color:var(--muted);text-decoration:none;margin:4px 0 8px">← All containers</a>
     <ol id="toc"></ol>
   </nav>
 
   <main>
     <!-- HOOK -->
     <section class="hero lesson" id="hook" data-lesson="0">
-      <div class="eyebrow">Container Shipping in a Nutshell · Module 7</div>
+      <div class="eyebrow">Container Shipping in a Nutshell · Container 7</div>
       <h1>The Price of a Box</h1>
-      <p class="lede" style="max-width:62ch">A 40-foot box from Shanghai to Rotterdam cost about $1,600 to ship in 2019, close to $14,000 in late 2021, and barely $1,200 two years later. The ship, the route and the cargo were the same. This module explains how. You will build a liner service, price the voyage, pay for its carbon, and then quote a customer.</p>
+      <p class="lede" style="max-width:62ch">A 40-foot box from Shanghai to Rotterdam cost about $1,600 to ship in 2019, close to $14,000 in late 2021, and barely $1,200 two years later. The ship, the route and the cargo were the same. This page explains how. You will build a liner service, price the voyage, pay for its carbon, and then quote a customer.</p>
       <div class="panel">
         <div class="panel-head">
           <h3>Spot rate, Shanghai → Rotterdam, per 40-ft box</h3>
@@ -331,8 +334,9 @@ input[type=range]{width:100%;accent-color:var(--sea)}
         <li><a href="https://www.imo.org/en/OurWork/Environment/Pages/GHG-Emissions.aspx" target="_blank" rel="noopener">IMO greenhouse gas work</a>: the Net-Zero Framework, CII and EEXI.</li>
         <li><a href="https://www.drewry.co.uk/supply-chain-advisors/supply-chain-expertise/world-container-index-assessed-by-drewry" target="_blank" rel="noopener">Drewry World Container Index</a>: weekly spot rates on eight east–west routes.</li>
       </ul>
-      <p class="fine">Ship costs, fuel use, distances and charges in this module are rounded teaching assumptions built from public sources. They are meant to show how the mechanics work, not to price real cargo. Content written for this course; all figures and charts are original.</p>
+      <p class="fine">Ship costs, fuel use, distances and charges on this page are rounded teaching assumptions built from public sources. They are meant to show how the mechanics work, not to price real cargo. Content written for this course; all figures and charts are original.</p>
     </section>
+    <p class="credit">Container Shipping in a Nutshell · by Emilio Solanes · <a href="https://github.com/emiliosolanes/container-shipping-in-a-nutshell">GitHub</a></p>
   </main>
 </div>
 <div id="pop" hidden role="tooltip"></div>
