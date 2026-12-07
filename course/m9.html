@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper and Carbon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Course shell: lesson rail left, reading column, wide instrument panels. Geist, neutral greys, one blue accent. */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --sunk:#FAFAFA; --ink:#0A0A0A; --muted:#666666; --line:#EAEAEA;
+  --sea:#0068D6; --sea-soft:#EAF3FF; --crane:#F5A623; --crane-ink:#A35200; --crane-soft:#FFF4E0;
+  --port3:#7D3FD0; --hull:#8F8F8F; --hold:#F5F5F5; --land:#F0F0F0; --water:#F4F8FD;
+  --good:#118A3E; --bad:#D93036;
+  --f-display:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A0A0A; --surface:#111111; --sunk:#000000; --ink:#EDEDED; --muted:#A1A1A1; --line:#2E2E2E;
+  --sea:#52A8FF; --sea-soft:#0D2847; --crane:#F5B547; --crane-ink:#F5B547; --crane-soft:#2E2210;
+  --port3:#B78AF5; --hull:#6F6F6F; --hold:#161616; --land:#1C1C1C; --water:#0B1220;
+  --good:#3FB867; --bad:#FF6166; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A0A0A; --surface:#111111; --sunk:#000000; --ink:#EDEDED; --muted:#A1A1A1; --line:#2E2E2E;
+  --sea:#52A8FF; --sea-soft:#0D2847; --crane:#F5B547; --crane-ink:#F5B547; --crane-soft:#2E2210;
+  --port3:#B78AF5; --hull:#6F6F6F; --hold:#161616; --land:#1C1C1C; --water:#0B1220;
+  --good:#3FB867; --bad:#FF6166; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.1;text-wrap:balance;margin:0;letter-spacing:-.035em}
+h1{font-size:clamp(2.4rem,5.5vw,3.6rem);font-weight:700;letter-spacing:-.05em}
+h2{font-size:clamp(1.6rem,3.2vw,2.1rem);font-weight:600}
+h3{font-size:1.05rem;font-weight:600;letter-spacing:-.02em}
+p{margin:0}
+a{color:var(--sea)}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.mono{font-family:var(--f-mono)} .num{font-variant-numeric:tabular-nums}
+
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;padding-block:32px 80px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:16px 64px}}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;display:flex;flex-direction:column;gap:18px}
+.rail .kicker{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rail .home{font-size:.82rem;color:var(--muted);text-decoration:none}
+.rail .home:hover{color:var(--ink)}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rail a.l{display:flex;gap:10px;align-items:baseline;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:.9rem;line-height:1.3}
+.rail a.l:hover{background:var(--sunk)}
+.rail a .short{display:none}
+@media (max-width:900px){
+  .rail{position:static;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .rail ol{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .rail a.l{font-size:.8rem;padding:4px 8px;border:1px solid var(--line)}
+  .rail a .label{display:none}
+  .rail a .short{display:inline}
+}
+
+main{min-width:0;display:flex;flex-direction:column;gap:72px}
+.prose{max-width:66ch;display:flex;flex-direction:column;gap:16px}
+.lede{font-size:1.12rem;color:var(--muted)}
+.lesson{display:flex;flex-direction:column;gap:24px;scroll-margin-top:24px}
+.tag{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.04em;color:var(--muted)}
+.tag .box{border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:2px 8px;font-weight:500}
+.tag .box b{background:var(--ink);color:var(--bg);padding:0 4px;margin-left:4px;font-weight:500;border-radius:2px}
+.hero{display:flex;flex-direction:column;gap:20px;padding-top:8px}
+.hero .eyebrow{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgb(0 0 0 / .04);padding:20px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.panel-head .hint{font-size:.82rem;color:var(--muted)}
+.seg{display:inline-flex;align-self:flex-start;max-width:100%;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:.85rem;padding:6px 12px;background:transparent;color:var(--ink);border:0;border-right:1px solid var(--line);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn{font:inherit;font-size:.88rem;padding:8px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 24px}
+.ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sea)}
+input[type=text],select{font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);min-width:0;width:100%}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.readout div{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.readout span{font-size:.74rem;color:var(--muted)}
+.readout strong{font-family:var(--f-mono);font-weight:500;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.readout strong.big{color:var(--sea)}
+.readout strong.txt{font-family:var(--f-body);font-size:.98rem;font-weight:600;line-height:1.35}
+.status{font-size:.88rem;padding:10px 12px;border-radius:8px;background:var(--sunk);border:1px solid var(--line)}
+.status.warn{background:var(--crane-soft)}
+.status.bad{color:var(--bad)}
+.status.good{color:var(--good)}
+
+.svgwrap,.chart{width:100%;overflow-x:auto}
+.svgwrap svg,.chart svg{display:block;width:100%;height:auto}
+.chart svg{min-width:520px}
+svg text{font-family:var(--f-mono)}
+.chart text{font-size:11px;fill:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:1px solid var(--line);background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:6px;border-radius:8px}
+.card h3{font-size:1.02rem}
+.card p{font-size:.9rem;color:var(--muted)}
+.callout{border:1px solid var(--line);border-radius:8px;background:var(--sunk);padding:14px 16px;max-width:66ch;display:flex;flex-direction:column;gap:6px}
+.callout strong{font-family:var(--f-display);font-size:1.02rem;font-weight:600}
+.fine{font-size:.82rem;color:var(--muted);max-width:72ch}
+.sources{display:flex;flex-direction:column;gap:8px;font-size:.92rem;max-width:72ch;padding-left:18px;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+table.t{border-collapse:collapse;width:100%;font-size:.88rem}
+table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-weight:500;color:var(--muted);font-size:.78rem}
+table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.term{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:1px dotted var(--sea);cursor:help}
+#pop{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--bg);font-size:.86rem;line-height:1.45;padding:10px 12px;border-radius:8px;box-shadow:0 6px 24px rgb(0 0 0 / .18)}
+#pop b{display:block;font-family:var(--f-mono);font-weight:500;font-size:.76rem;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.rail .home-link{display:inline-block;font-size:.8rem;color:var(--muted);text-decoration:none;margin:4px 0 8px}
+.rail .home-link:hover{color:var(--ink)}
+.player{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.player .btn{min-width:92px}
+.player input[type=range]{flex:1 1 200px;min-width:140px}
+.player .clock{font-size:1rem;font-weight:500;min-width:8ch;text-align:right;color:var(--ink)}
+
+#blScene svg text,#blSvg svg text{font-family:var(--f-body)}
+.s-ink{fill:var(--ink)} .s-muted{fill:var(--muted)} .s-sea{fill:var(--sea)} .s-crane{fill:var(--crane)} .s-p3{fill:var(--port3)}
+.s-good{fill:var(--good)} .s-bad{fill:var(--bad)} .s-surface{fill:var(--surface)} .s-water{fill:var(--water)} .s-land{fill:var(--land)}
+.st-line{stroke:var(--line)} .st-muted{stroke:var(--muted)} .st-bad{stroke:var(--bad)}
+.node{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.ring{fill:none;stroke-width:3;stroke-linecap:round}
+.ring.paper{stroke:var(--crane)} .ring.ebl{stroke:var(--port3)}
+.qbox rect{fill:var(--line)}
+.qbox.wait rect{fill:var(--crane)} .qbox.done rect{fill:var(--good)}
+.qbox .cnt{font-family:var(--f-mono);font-size:12px;font-weight:600}
+.qbox.wait .cnt{fill:var(--crane-ink)} .qbox.done .cnt{fill:var(--good)}
+.cap{font-size:12px;fill:var(--muted)}
+.lane-lbl{font-size:12px;font-weight:600;fill:var(--ink)}
+
+</style>
+
+<div class="shell" data-module="09">
+  <nav class="rail" aria-label="Lessons">
+    <div class="kicker">Module 9 · Documents and decarbonisation</div>
+    <a class="home-link" href="index.html">← All modules</a>
+    <ol>
+      <li><a class="l" href="#hook"><span class="label">Who pays, who bears the risk</span><span class="short">Intro</span></a></li>
+      <li><a class="l" href="#l1"><span class="label">The race between ship and paper</span><span class="short">1</span></a></li>
+      <li><a class="l" href="#l2"><span class="label">A carbon grade for every ship</span><span class="short">2</span></a></li>
+      <li><a class="l" href="#l3"><span class="label">Rules and fuels</span><span class="short">3</span></a></li>
+      <li><a class="l" href="#deeper"><span class="label">Go deeper</span><span class="short">Sources</span></a></li>
+    </ol>
+  </nav>
+  <main>
+    <section class="hero lesson" id="hook">
+      <div class="eyebrow">Container shipping course · Module 9</div>
+      <h1>Paper and Carbon</h1>
+      <p class="lede" style="max-width:62ch">Two things travel with every box that you cannot see on the quay. One is the paperwork that says who owns the goods and who pays for what. The other is the carbon the ship burns to carry them. Both are being rewritten right now. We start with the three-letter terms that split a journey between seller and buyer.</p>
+      <div class="panel">
+        <div class="panel-head"><h3>Incoterms® 2020 on a container journey</h3><span class="hint">Simplified · the contract’s named place matters</span></div>
+        <div class="seg" role="group" aria-label="Incoterm" id="icSeg"></div>
+        <div class="svgwrap" id="icSvg"></div>
+        <p class="status" id="icNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l1">
+      <div class="tag"><span class="box" data-cn="1"></span><span>Lesson 1 · 10 min</span></div>
+      <h2>The race between ship and paper</h2>
+      <div class="prose">
+        <p>The bill of lading does three jobs at once. It is the carrier’s receipt for the goods, it is evidence of the contract of carriage, and, in its negotiable form, it is a <button class="term" data-t="document of title">document of title</button>. Whoever holds the original can claim the cargo. That is why banks hold it as security under a letter of credit, and why it travels by courier from seller to bank to bank to buyer.</p>
+        <p>On short routes the ship often wins that race. The box sits at the destination while the papers are still in a courier van, and the buyer pays storage. An electronic bill of lading (eBL) moves the same rights between parties in minutes. Laws based on the UNCITRAL Model Law on Electronic Transferable Records, such as the UK’s Electronic Trade Documents Act 2023, make it legally equivalent to paper. The large carriers in the DCSA have committed to issuing all bills of lading electronically by 2030.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Letter-of-credit shipment, paper against electronic</h3><span class="hint">Illustrative timings</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="tt">Ocean transit, days <output id="o-tt"></output></label><input type="range" id="tt" min="2" max="40" value="7"></div>
+          <div class="ctl"><label for="cour">Courier time per hand-over, days <output id="o-cour"></output></label><input type="range" id="cour" min="1" max="6" value="3"></div>
+          <div class="ctl"><label for="bank">Bank checking time at each bank, days <output id="o-bank"></output></label><input type="range" id="bank" min="1" max="5" value="2"></div>
+        </div>
+        <div id="blPlayer"></div>
+        <div class="svgwrap" id="blScene" hidden></div>
+        <div class="svgwrap" id="blSvg"></div>
+        <div class="readout" id="blOut"></div>
+        <p class="status" id="blNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l2">
+      <div class="tag"><span class="box" data-cn="2"></span><span>Lesson 2 · 10 min</span></div>
+      <h2>A carbon grade for every ship</h2>
+      <div class="prose">
+        <p>Since 2023, every large ship gets a yearly grade from A to E under the IMO’s <button class="term" data-t="CII">Carbon Intensity Indicator</button>. It measures grams of CO₂ per tonne of capacity per nautical mile. The required level tightens each year, so a ship that scores C today can drift to D without changing anything. A ship rated D for three years in a row, or E once, needs an approved plan to improve.</p>
+        <p>The quickest lever is the one from Module 3: speed. Try it on a typical ship for 2026.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>CII rating for one year of operation</h3><span class="hint">Container-ship reference line · simplified fuel model</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="cteu">Ship size <output id="o-cteu"></output></label><input type="range" id="cteu" min="2000" max="24000" step="500" value="15000"></div>
+          <div class="ctl"><label for="ckn">Average sea speed <output id="o-ckn"></output></label><input type="range" id="ckn" min="12" max="22" step="0.5" value="17"></div>
+          <div class="ctl"><label for="cport">Days a year in port or at anchor <output id="o-cport"></output></label><input type="range" id="cport" min="60" max="160" step="5" value="110"></div>
+          <div class="ctl"><label for="cyear">Rating year <output id="o-cyear"></output></label><input type="range" id="cyear" min="2023" max="2026" value="2026"></div>
+        </div>
+        <div class="svgwrap" id="ciiSvg"></div>
+        <div class="readout" id="ciiOut"></div>
+        <p class="status" id="ciiNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l3">
+      <div class="tag"><span class="box" data-cn="3"></span><span>Lesson 3 · 8 min</span></div>
+      <h2>Rules and fuels</h2>
+      <div class="prose">
+        <p>In 2023 the IMO set a goal of net-zero greenhouse gas emissions from international shipping by or around 2050, with checkpoints in 2030 and 2040. A global fuel standard with a carbon price, the Net-Zero Framework, was approved in draft in April 2025. Its adoption has been delayed since October 2025, and talks were still under way in late 2026. Meanwhile, the EU has moved on its own.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>EU ETS for shipping</h3><p>Since 2024, ships calling in the EU buy allowances for their CO₂: all of it within the EU and half of it on voyages into or out of the EU. Lines phased in 40% of 2024 emissions and 70% of 2025, and from 2026 they pay for all of it. Most pass the cost on as a surcharge.</p></div>
+        <div class="card"><h3>FuelEU Maritime</h3><p>Since 2025, the greenhouse gas intensity of the energy ships use on EU voyages must fall: 2% below the 2020 baseline at first, 6% from 2030, and 80% by 2050. Ships that do better can bank or pool the surplus with others.</p></div>
+        <div class="card"><h3>LNG</h3><p>The most common alternative fuel on new ships so far. It cuts CO₂ by some 20% at the funnel, but unburnt methane can cancel much of that gain. Bio-LNG or e-LNG could later be used in the same engines.</p></div>
+        <div class="card"><h3>Methanol</h3><p>Liquid at normal temperature and easy to handle. It only cuts emissions when made from biomass or green hydrogen, and supply of those is still small and expensive.</p></div>
+        <div class="card"><h3>Ammonia</h3><p>Contains no carbon at all, but it is toxic and harder to burn cleanly. The first ammonia-fuelled engines and ships are only now entering service.</p></div>
+        <div class="card"><h3>Efficiency first</h3><p>Slower speeds, better hull coatings, propeller upgrades, wind assistance and shore power in port. None of them is glamorous, and together they cut more fuel today than any new fuel.</p></div>
+      </div>
+    </section>
+
+    <section class="lesson" id="deeper">
+      <h2>Go deeper</h2>
+      <ul class="sources">
+        <li><a href="https://iccwbo.org/business-solutions/incoterms-rules/" target="_blank" rel="noopener">ICC: Incoterms® rules</a>. The official text is sold by ICC; this page explains what they cover.</li>
+        <li><a href="https://uncitral.un.org/en/texts/ecommerce/modellaw/electronic_transferable_records" target="_blank" rel="noopener">UNCITRAL Model Law on Electronic Transferable Records</a> and <a href="https://dcsa.org" target="_blank" rel="noopener">DCSA</a> eBL standards.</li>
+        <li><a href="https://www.imo.org/en/MediaCentre/HotTopics/Pages/Cutting-GHG-emissions.aspx" target="_blank" rel="noopener">IMO: cutting GHG emissions</a>, with the 2023 strategy, CII and the Net-Zero Framework.</li>
+        <li><a href="https://climate.ec.europa.eu/eu-action/transport/reducing-emissions-shipping-sector_en" target="_blank" rel="noopener">European Commission: reducing emissions from shipping</a>: ETS and FuelEU Maritime.</li>
+      </ul>
+      <p class="fine">Content written for this course. Incoterms® is a trademark of the International Chamber of Commerce; this summary is simplified and does not replace the rules. CII values come from a simplified fuel model and the published container-ship reference line, not from a real ship’s data.</p>
+    </section>
+  </main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+
+<script>
+/* shared helpers: $, css(), number format, ISO 6346 lesson tags, glossary popovers, theme redraw */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const usd=n=>(n<0?'−$':'$')+fmt(Math.abs(Math.round(n)));
+const ISO_MAP={};(()=>{let v=10;for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(v%11===0)v++;ISO_MAP[c]=v++;}})();
+function isoCheck(s){let sum=0;for(let i=0;i<10;i++){const ch=s[i];sum+=(/[0-9]/.test(ch)?+ch:ISO_MAP[ch])*Math.pow(2,i);}return sum%11%10;}
+function initPage(GL){
+  const mod=(document.querySelector('[data-module]')||{dataset:{}}).dataset.module||'00';
+  $$('[data-cn]').forEach(el=>{const serial=String(mod).padStart(2,'0')+'00'+String(el.dataset.cn).padStart(2,'0');
+    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = module and lesson, boxed check digit.';});
+  const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','tooltip');document.body.appendChild(pop);
+  const G=GL||{};
+  const show=b=>{const k=b.dataset.t;pop.innerHTML=`<b>${k}</b>${G[k]||''}`;pop.hidden=false;const r=b.getBoundingClientRect();const w=Math.min(300,innerWidth-32);pop.style.maxWidth=w+'px';
+    let left=r.left+scrollX;left=Math.max(16,Math.min(left,scrollX+innerWidth-w-16));pop.style.left=left+'px';pop.style.top=(r.bottom+scrollY+8)+'px';};
+  $$('.term').forEach(b=>{b.addEventListener('mouseenter',()=>show(b));b.addEventListener('mouseleave',()=>pop.hidden=true);b.addEventListener('focus',()=>show(b));b.addEventListener('blur',()=>pop.hidden=true);b.addEventListener('click',e=>{e.stopPropagation();show(b);});});
+  document.addEventListener('click',e=>{if(!e.target.closest('.term'))pop.hidden=true;});
+}
+const REDRAW=[];
+function onTheme(f){REDRAW.push(f);}
+(function(){const run=()=>REDRAW.forEach(f=>f());const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',run);
+  new MutationObserver(run).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});})();
+function segGroup(sel,cb){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>{$$(sel+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b);}));}
+/* motion: GSAP player (play/pause, replay, scrub, play once on first view). Falls back to static drawings when GSAP is missing. */
+const HAS_GSAP=typeof gsap!=='undefined', RMOT=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function makePlayer(host){
+  if(!HAS_GSAP){host.hidden=true;return null;}
+  host.classList.add('player');
+  host.innerHTML=`<button type="button" class="btn primary" data-a="pp">▶ Play</button><button type="button" class="btn" data-a="rp">↺ Replay</button><input type="range" min="0" max="1000" value="0" aria-label="Scrub through the animation"><span class="clock mono num"></span>`;
+  const pp=host.querySelector('[data-a="pp"]'),rp=host.querySelector('[data-a="rp"]'),sc=host.querySelector('input'),ck=host.querySelector('.clock');
+  const P={tl:null,onUpdate:null,
+    btn(){const on=P.playing();pp.textContent=on?'❚❚ Pause':'▶ Play';pp.setAttribute('aria-label',on?'Pause':'Play');},
+    clock(t){ck.textContent=t;},
+    playing(){return !!P.tl&&!P.tl.paused()&&P.tl.progress()<1;},
+    tick(){if(!P.tl)return;sc.value=Math.round(P.tl.progress()*1000);P.onUpdate&&P.onUpdate(P.tl.time());},
+    load(tl,o={}){
+      if(P.tl)P.tl.kill();P.tl=tl;tl.pause();
+      tl.eventCallback('onUpdate',P.tick);tl.eventCallback('onComplete',P.btn);
+      const at=o.at===undefined?(RMOT?'end':'start'):o.at;
+      if(at==='end')tl.progress(1,true);else if(typeof at==='number')tl.seek(Math.min(at,tl.duration()),true);else tl.progress(0,true);
+      P.tick();if(o.play&&!RMOT&&tl.progress()<1)tl.play();P.btn();},
+    autoplay(target){if(RMOT||!('IntersectionObserver' in window))return;
+      const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();if(P.tl&&P.tl.progress()===0){P.tl.play();P.btn();}}},{threshold:.4});io.observe(target);}};
+  pp.addEventListener('click',()=>{const t=P.tl;if(!t)return;if(t.progress()===1)t.restart();else t.paused()?t.play():t.pause();P.btn();});
+  rp.addEventListener('click',()=>{if(P.tl){P.tl.restart();P.btn();}});
+  sc.addEventListener('input',()=>{const t=P.tl;if(!t)return;t.pause();t.progress(sc.value/1000);P.tick();P.btn();});
+  return P;
+}
+
+initPage({
+  'document of title':'A document that represents the goods themselves: transferring it (by endorsement and delivery) transfers the right to take delivery of the cargo.',
+  'CII':'Carbon Intensity Indicator: attained CO₂ grams per deadweight tonne per nautical mile over a calendar year, rated A to E against a required value that tightens each year.',
+});
+
+/* ---------- hook: Incoterms ---------- */
+const STG=['Export clearance','Loading at the seller','Truck or rail to the port','Origin terminal, loading on board','Ocean freight','Cargo insurance','Destination terminal','Import clearance and duties','Delivery to the buyer','Unloading at the buyer'];
+// S = seller pays, B = buyer pays; risk = boundary index on the physical chain (insurance row excluded from position)
+const IC={
+ EXW:{p:'BBBBBBBBBB',risk:1,t:'Ex Works. The seller only makes the goods available at its own premises. The buyer arranges everything, even loading and export clearance, which can be hard for a foreign buyer to do. It suits domestic trade better than export.'},
+ FCA:{p:'SSBBBBBBBB',risk:2,t:'Free Carrier. The seller clears the goods for export and hands them to the buyer’s carrier, here loaded onto the truck at the seller’s premises. This is the term ICC recommends for container cargo, because the seller loses control of the box as soon as the carrier takes it.'},
+ FOB:{p:'SSSSBBBBBB',risk:4,t:'Free On Board. Risk passes when the goods are on board the ship. It was designed for cargo loaded straight onto a ship. With containers, the box is handed to the terminal days earlier, so the seller carries risk for a period it cannot control. It is still very widely used out of habit.'},
+ CFR:{p:'SSSSSBBBBB',risk:4,t:'Cost and Freight. The seller pays the ocean freight to the destination port, but risk still passes on board at origin. Who pays and who bears the risk split at different points, which is the classic trap of the C terms.'},
+ CIF:{p:'SSSSSSBBBB',risk:4,t:'Cost, Insurance and Freight. Like CFR, plus the seller must buy insurance for the buyer’s benefit, but only minimum cover (Institute Cargo Clauses C) unless the parties agree more.'},
+ CPT:{p:'SSSSSBSBBB',risk:2,t:'Carriage Paid To. The seller pays carriage to the named place, here the destination terminal, but risk passes when the goods are handed to the first carrier. It is the container-friendly version of CFR.'},
+ CIP:{p:'SSSSSSSBBB',risk:2,t:'Carriage and Insurance Paid To. Like CPT, with insurance paid by the seller. Since 2020 it requires broad all-risks cover (Institute Cargo Clauses A).'},
+ DAP:{p:'SSSSSSSBSB',risk:8,t:'Delivered At Place. The seller carries cost and risk all the way to the buyer’s door, ready for unloading. The buyer clears the goods for import and pays the duties.'},
+ DPU:{p:'SSSSSSSBSS',risk:9,t:'Delivered at Place Unloaded. Like DAP, but the seller also unloads. This is the only term that makes the seller responsible for unloading.'},
+ DDP:{p:'SSSSSSSSSB',risk:8,t:'Delivered Duty Paid. The seller does everything, including import clearance and duties in the buyer’s country. That requires the seller to act as importer there, which is often impractical or impossible.'},
+};
+let icK='FCA';
+function drawIC(){
+  const c=IC[icK],ink=css('--ink'),muted=css('--muted'),line=css('--line'),sea=css('--sea'),crane=css('--crane'),bad=css('--bad');
+  const W=820,rowH=27,x0=250,bw=W-x0,H=STG.length*rowH+36;let s='';
+  s+=`<text x="${x0+bw*0.25}" y="16" text-anchor="middle" font-size="12" fill="${sea}" font-weight="600">Seller pays</text><text x="${x0+bw*0.75}" y="16" text-anchor="middle" font-size="12" fill="${crane}" font-weight="600">Buyer pays</text>`;
+  let phys=0,riskY=null;
+  STG.forEach((g,i)=>{const y=28+i*rowH,who=c.p[i];
+    if(g!=='Cargo insurance'){if(phys===c.risk&&riskY===null)riskY=y-2;phys++;}
+    s+=`<text x="0" y="${y+16}" font-size="12" fill="${ink}">${g}</text><rect x="${x0}" y="${y+2}" width="${bw}" height="${rowH-6}" fill="${line}" opacity=".5"/>`;
+    s+=`<rect x="${who==='S'?x0:x0+bw/2}" y="${y+2}" width="${bw/2}" height="${rowH-6}" fill="${who==='S'?sea:crane}" rx="3"/>`;});
+  if(riskY===null)riskY=28+STG.length*rowH-2;
+  s+=`<line x1="0" x2="${W}" y1="${riskY}" y2="${riskY}" stroke="${bad}" stroke-width="2.5" stroke-dasharray="6 4"/><text x="${W}" y="${riskY-5}" text-anchor="end" font-size="12" fill="${bad}" font-weight="600">risk passes to the buyer here</text>`;
+  $('#icSvg').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Who pays each stage and where risk passes under ${icK}" style="min-width:600px">${s}</svg>`;
+  $('#icNote').innerHTML=`<strong>${icK}.</strong> ${c.t}`;
+}
+$('#icSeg').innerHTML=Object.keys(IC).map(k=>`<button type="button" aria-pressed="${k===icK}">${k}</button>`).join('');
+segGroup('#icSeg',b=>{icK=b.textContent;drawIC();});
+drawIC();onTheme(drawIC);
+
+/* ---------- lesson 1: paper vs eBL, animated with GSAP (static timeline if GSAP is missing) ----------
+   One paused timeline per set of slider values; timeline time = days × spd seconds, so every tween sits on its real day. */
+const bl={tt:7,cour:3,bank:2};
+const NODES=[{x:150,l:'Seller'},{x:290,l:'Seller’s bank'},{x:470,l:'Buyer’s bank'},{x:610,l:'Buyer'},{x:720,l:'Carrier'}];
+const LANES={paper:{y:148,lbl:'Paper B/L'},ebl:{y:208,lbl:'eBL'}};
+const RW=880,RH=244,SHIP_Y=72,SHIP_X0=172,SHIP_X1=698;
+function steps(e){
+  const c=e?0.1:bl.cour,mv=e?'Sent on the eBL platform to ':'Courier van to ';
+  const s=[
+    {d:'Carrier issues the B/L to the seller',t:1,k:'check',n:0},
+    {d:mv+'the seller’s bank',t:c,k:'move',n:1},
+    {d:'Seller’s bank checks the documents',t:bl.bank,k:'check',n:1},
+    {d:mv+'the buyer’s bank',t:c,k:'move',n:2},
+    {d:'Buyer’s bank checks the documents',t:bl.bank,k:'check',n:2},
+    {d:mv+'the buyer',t:c,k:'move',n:3},
+    {d:e?'Buyer surrenders the eBL to the carrier':'Buyer takes the original B/L to the carrier',t:e?0.1:1,k:'move',n:4}];
+  let at=0;s.forEach(x=>{x.s=at;at+=x.t;});s.end=at;return s;
+}
+let blSpd=.5,blMax=10,blArr=8,blP,blE,blEl={};
+const fd=d=>(Math.abs(d-Math.round(d))<0.05?Math.round(d).toFixed(0):d.toFixed(1));
+const blPlayer=makePlayer($('#blPlayer'));
+
+function drawBlScene(){
+  let s='';
+  NODES.forEach(n=>s+=`<text x="${n.x}" y="118" text-anchor="middle" class="cap">${n.l}</text>`);
+  s+=`<text x="815" y="118" text-anchor="middle" class="cap">On the quay</text>`;
+  s+=`<text x="0" y="${SHIP_Y+4}" class="lane-lbl">Ship</text><rect x="150" y="56" width="570" height="26" rx="4" class="s-water"/>`;
+  s+=`<rect x="122" y="52" width="28" height="30" rx="2" class="s-land"/><rect x="720" y="52" width="28" height="30" rx="2" class="s-land"/>`;
+  s+=`<text x="150" y="98" class="cap" id="capShip"></text>`;
+  s+=`<g id="blShip"><path d="M-40,-6 L40,-6 L33,7 L-35,7 Z" style="fill:var(--hull)"/><rect x="27" y="-24" width="9" height="18" rx="1" style="fill:var(--hull)"/>`
+    +[-34,-23,-12,-1,10].map(x=>`<rect x="${x}" y="-12" width="10" height="6" rx="1" class="s-muted" opacity=".55"/>`).join('')
+    +[-28,-17,4].map(x=>`<rect x="${x}" y="-18" width="10" height="6" rx="1" class="s-muted" opacity=".4"/>`).join('')
+    +`<rect id="ourBox" x="-6" y="-18" width="10" height="6" rx="1" class="s-sea"/></g>`;
+  for(const [k,L] of Object.entries(LANES)){
+    s+=`<text x="0" y="${L.y+4}" class="lane-lbl">${L.lbl}</text><line x1="150" x2="720" y1="${L.y}" y2="${L.y}" class="st-line" stroke-width="2"/>`;
+    NODES.forEach((n,i)=>{s+=`<circle cx="${n.x}" cy="${L.y}" r="13" class="ring ${k}" id="ring-${k}-${i}" transform="rotate(-90 ${n.x} ${L.y})" stroke-dasharray="81.7" stroke-dashoffset="81.7"/><circle cx="${n.x}" cy="${L.y}" r="7" class="node"/>`;});
+    s+=`<g id="tick-${k}"><circle cx="720" cy="${L.y}" r="9" class="s-good"/><path d="M715.5,${L.y} l3,3 l6,-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    s+=`<text x="150" y="${L.y+24}" class="cap" id="cap-${k}"></text>`;
+    s+=`<g class="qbox" id="q-${k}"><rect x="800" y="${L.y-8}" width="30" height="16" rx="2"/><line x1="810" x2="810" y1="${L.y-6}" y2="${L.y+6}" stroke="#fff" opacity=".5"/><line x1="820" x2="820" y1="${L.y-6}" y2="${L.y+6}" stroke="#fff" opacity=".5"/><text x="815" y="${L.y+24}" text-anchor="middle" class="cnt"></text></g>`;
+    s+=k==='paper'
+      ?`<g id="doc-${k}"><path d="M-7,-9 h9 l5,5 v13 h-14 z" class="s-surface" style="stroke:var(--crane-ink)" stroke-width="1.5"/><path d="M-4,-2 h8 M-4,1.5 h8 M-4,5 h5" style="stroke:var(--crane-ink)" stroke-width="1.2"/></g>`
+      :`<g id="doc-${k}"><circle r="8" class="s-p3"/><text y="3.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">e</text></g>`;
+  }
+  $('#blScene').innerHTML=`<svg viewBox="0 40 ${RW} ${RH-40}" role="img" aria-label="Animated race: the ship crosses the ocean while the bill of lading travels from seller to two banks, the buyer and the carrier, on paper and as an eBL" style="min-width:640px">${s}</svg>`;
+}
+
+function drawBL(){
+  const x0=90,sc=(RW-x0-10)/blMax,GH=132,step=blMax>30?5:2;let s='';
+  for(let d=0;d<=blMax;d+=step)s+=`<line x1="${x0+d*sc}" x2="${x0+d*sc}" y1="8" y2="${GH-26}" class="st-line"/><text x="${x0+d*sc}" y="${GH-10}" text-anchor="middle" font-size="10" class="s-muted">${d}</text>`;
+  s+=`<text x="${x0}" y="${GH-28}" font-size="10" class="s-muted">days after loading</text>`;
+  const row=(y,lab,arrS,alt)=>{let o=`<text x="0" y="${y+15}" font-size="12" class="s-ink">${lab}</text>`;
+    arrS.forEach((st,i)=>o+=`<rect x="${x0+st.s*sc}" y="${y}" width="${Math.max(2,st.t*sc-2)}" height="22" class="${i%2?alt:'s-sea'}" opacity="${i%2?.9:.7}" rx="2"><title>${st.d}: ${fd(st.t)} d</title></rect>`);return o;};
+  const bars=row(16,'Paper B/L',blP,'s-crane')+row(52,'eBL',blE,'s-p3'),ax=blArr*sc,far=ax>RW-x0-110;
+  s+=HAS_GSAP?`<g opacity=".13">${bars}</g><clipPath id="gclip"><rect id="gclipR" x="0" y="0" width="${RW}" height="${GH}"/></clipPath><g clip-path="url(#gclip)">${bars}</g>`:bars;
+  s+=`<line x1="${x0+ax}" x2="${x0+ax}" y1="8" y2="${GH-26}" class="st-bad" stroke-width="2"/><text x="${x0+ax+(far?-4:4)}" y="92" font-size="11" class="s-bad" text-anchor="${far?'end':'start'}">ship arrives</text>`;
+  if(HAS_GSAP)s+=`<line id="gph" x1="${x0}" x2="${x0}" y1="6" y2="${GH-24}" class="st-muted" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  $('#blSvg').innerHTML=`<svg viewBox="0 0 ${RW} ${GH}" role="img" aria-label="Timeline of document steps against ship arrival" style="min-width:600px">${s}</svg>`;
+  blEl.gclip=$('#gclipR');blEl.gph=$('#gph');blEl.gx0=x0;blEl.gsc=sc;
+}
+
+function laneTweens(tl,k,S){
+  const L=LANES[k],doc=$('#doc-'+k),e=k==='ebl';
+  gsap.set(doc,{x:NODES[0].x,y:L.y,transformOrigin:'50% 50%'});
+  tl.fromTo(doc,{autoAlpha:0,scale:.3},{autoAlpha:1,scale:1,duration:Math.min(.35,blSpd),ease:'back.out(2)'},0);
+  S.forEach(st=>{const at=st.s*blSpd,dur=st.t*blSpd;
+    if(st.k==='check'){
+      tl.fromTo('#ring-'+k+'-'+st.n,{strokeDashoffset:81.7},{strokeDashoffset:0,duration:dur,ease:'none'},at);
+      if(st.n>0)tl.to(doc,{scale:1.35,duration:.09,yoyo:true,repeat:1,ease:'power1.out'},Math.max(at,at+dur-.18));
+    }else tl.to(doc,{x:NODES[st.n].x,duration:dur,ease:e?'expo.out':'power2.inOut'},at);});
+  tl.to(doc,{autoAlpha:0,scale:.4,duration:.25},S.end*blSpd);
+  tl.fromTo('#tick-'+k,{autoAlpha:0,scale:0,transformOrigin:'50% 50%'},{autoAlpha:1,scale:1,duration:.35,ease:'back.out(3)'},S.end*blSpd);
+}
+function blLane(k,S,day){
+  const cur=S.find(st=>day>=st.s&&day<st.s+st.t);
+  $('#cap-'+k).textContent=day>=S.end
+    ?(S.end<blArr?`With the carrier on day ${fd(S.end)}, ${fd(blArr-S.end)} days before the ship arrives`:`With the carrier on day ${fd(S.end)}, cargo released`)
+    :(cur?cur.d:'');
+  const q=$('#q-'+k),t=q.querySelector('.cnt');
+  if(day<blArr){q.classList.remove('wait','done');return;}
+  const done=day>=S.end;q.classList.toggle('done',done);q.classList.toggle('wait',!done);
+  t.textContent=done?`✓ waited ${fd(Math.max(0,S.end-blArr))} d`:`waiting ${(day-blArr).toFixed(1)} d`;
+}
+function blSync(time){
+  const day=Math.max(0,Math.min(blMax,time/blSpd));
+  blPlayer.clock('Day '+day.toFixed(1));
+  $('#capShip').textContent=day<1?'Box loaded, ship about to sail':day<blArr?`At sea, arrives on day ${blArr}`:`Arrived on day ${blArr}`;
+  blLane('paper',blP,day);blLane('ebl',blE,day);
+  const gx=blEl.gx0+day*blEl.gsc;blEl.gclip.setAttribute('width',gx);blEl.gph.setAttribute('x1',gx);blEl.gph.setAttribute('x2',gx);
+}
+const blR={dp:0,de:0,wp:0,we:0};
+function blReadout(){
+  ['tt','cour','bank'].forEach(k=>$('#o-'+k).textContent=bl[k]);
+  const tgt={dp:blP.end,de:blE.end,wp:Math.max(0,blP.end-blArr),we:Math.max(0,blE.end-blArr)};
+  const paint=()=>{$('#blOut').innerHTML=`<div><span>Paper documents ready</span><strong>day ${blR.dp.toFixed(0)}</strong></div><div><span>eBL ready</span><strong>day ${blR.de.toFixed(1)}</strong></div>
+    <div><span>Cargo waits for paper</span><strong class="big" style="color:var(${tgt.wp>0?'--bad':'--good'})">${blR.wp.toFixed(0)} days</strong></div><div><span>Cargo waits with eBL</span><strong>${blR.we.toFixed(1)} days</strong></div>`;};
+  if(HAS_GSAP&&!RMOT)gsap.to(blR,{...tgt,duration:.5,ease:'power2.out',overwrite:true,onUpdate:paint});else Object.assign(blR,tgt);
+  paint();
+  $('#blNote').textContent=tgt.wp>0?`On this route the ship wins by ${fd(tgt.wp)} days. The box sits in the terminal running up storage and demurrage (Module 6), or the carrier releases it against a bank guarantee, which costs money and carries its own risk. The bank checks remain with an eBL; only the courier legs vanish.`
+    :'On a long route the papers usually arrive in time, so paper looks good enough. The cost moves elsewhere: couriers, lost originals and the fraud risk of forged paper.';
+}
+function blBuild(first){
+  const old=blPlayer&&blPlayer.tl?{day:blPlayer.tl.time()/blSpd,playing:blPlayer.playing(),done:blPlayer.tl.progress()===1}:null;
+  blArr=bl.tt+1;blP=steps(false);blE=steps(true);
+  blMax=Math.ceil(Math.max(blP.end,blArr)+1);blSpd=Math.min(.7,Math.max(.15,10/blMax));
+  drawBL();blReadout();
+  if(!blPlayer)return;
+  $('#blScene').hidden=false;drawBlScene();
+  const tl=gsap.timeline({paused:true});
+  tl.set({},{},blMax*blSpd);
+  const ship=$('#blShip');gsap.set(ship,{x:SHIP_X0,y:SHIP_Y});
+  tl.to(ship,{x:SHIP_X1,duration:bl.tt*blSpd,ease:'power1.inOut'},blSpd);
+  tl.to('#ourBox',{y:-30,autoAlpha:0,duration:Math.min(.5,blSpd*1.5),ease:'power2.out'},blArr*blSpd);
+  tl.fromTo('#blScene .qbox',{autoAlpha:0,scale:.3,transformOrigin:'50% 50%'},{autoAlpha:1,scale:1,duration:.35,ease:'back.out(2)'},blArr*blSpd);
+  laneTweens(tl,'paper',blP);laneTweens(tl,'ebl',blE);
+  blPlayer.onUpdate=blSync;
+  if(first||!old)blPlayer.load(tl);
+  else if(old.done)blPlayer.load(tl,{at:'end'});
+  else blPlayer.load(tl,{at:Math.min(old.day,blMax)*blSpd,play:old.playing});
+}
+['tt','cour','bank'].forEach(k=>$('#'+k).addEventListener('input',e=>{bl[k]=+e.target.value;blBuild();}));
+blBuild(true);if(blPlayer)blPlayer.autoplay($('#blScene'));
+onTheme(()=>{if(!blPlayer){drawBL();}});
+
+/* ---------- lesson 2: CII ---------- */
+const ci={teu:15000,kn:17,port:110,year:2026},Z={2023:5,2024:7,2025:9,2026:11},D=[0.83,0.94,1.07,1.19],CF=3.151;
+const GR=['A','B','C','D','E'];
+function ciiCalc(kn){
+  const dwt=9.5*ci.teu+18000,f22=220*Math.pow(ci.teu/15000,0.65),sea=365-ci.port;
+  const fuel=sea*(f22*Math.pow(kn/22,3)+6)+ci.port*6,dist=sea*24*kn;
+  const att=fuel*CF*1e6/(dwt*dist),ref=1984*Math.pow(dwt,-0.489),req=ref*(1-Z[ci.year]/100),r=att/req;
+  const g=r<D[0]?0:r<D[1]?1:r<D[2]?2:r<D[3]?3:4;return {dwt,fuel,dist,att,req,r,g};
+}
+function drawCII(){
+  $('#o-cteu').textContent=fmt(ci.teu)+' TEU';$('#o-ckn').textContent=ci.kn+' kn';$('#o-cport').textContent=ci.port;$('#o-cyear').textContent=ci.year+' (−'+Z[ci.year]+'%)';
+  const c=ciiCalc(ci.kn),cols=['#1a9850','#91cf60','#d9c53a','#fc8d59','#d73027'],ink=css('--ink'),muted=css('--muted');
+  const W=760,H=110,x0=10,sc=(W-20)/0.8,lo=0.65,X=r=>x0+(Math.min(1.45,Math.max(lo,r))-lo)*sc;let s='';
+  const bounds=[lo,...D,1.45];
+  for(let i=0;i<5;i++)s+=`<rect x="${X(bounds[i])}" y="30" width="${X(bounds[i+1])-X(bounds[i])}" height="30" fill="${cols[i]}" opacity="${i===c.g?1:.35}"/><text x="${(X(bounds[i])+X(bounds[i+1]))/2}" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${GR[i]}</text>`;
+  s+=`<path d="M${X(c.r)} 26 l-7 -12 h14 z" fill="${ink}"/><text x="${X(c.r)}" y="10" text-anchor="middle" font-size="11" fill="${ink}">${(c.r*100).toFixed(0)}% of required</text>`;
+  for(let k=12;k<=22;k+=2){const r=ciiCalc(k).r;s+=`<circle cx="${X(r)}" cy="78" r="3" fill="${muted}"/><text x="${Math.min(W-24,Math.max(24,X(r)))}" y="96" text-anchor="middle" font-size="10" fill="${muted}">${k} kn</text>`;}
+  $('#ciiSvg').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="CII rating band with this ship's position" style="min-width:560px">${s}</svg>`;
+  $('#ciiOut').innerHTML=`<div><span>Rating</span><strong class="big">${GR[c.g]}</strong></div><div><span>Attained CII</span><strong>${c.att.toFixed(2)} g/t·nm</strong></div>
+    <div><span>Required for ${ci.year}</span><strong>${c.req.toFixed(2)}</strong></div><div><span>Fuel a year</span><strong>${fmt(Math.round(c.fuel/100)*100)} t</strong></div><div><span>CO₂ a year</span><strong>${fmt(Math.round(c.fuel*CF/1000))} kt</strong></div>`;
+  let n;
+  if(c.g>=3)n='A D or E grade. Slowing down is the fastest fix; the grey dots show where the same ship would land at other speeds.';
+  else n='Within the acceptable range. Try a later year: the required value tightens every year, so the same ship slips toward D.';
+  $('#ciiNote').textContent=n+' Time in port hurts the score too: the ship burns fuel for power but covers no distance, which is one reason shore power and shorter port stays matter.';
+}
+['cteu','ckn','cport','cyear'].forEach(id=>$('#'+id).addEventListener('input',e=>{const k={cteu:'teu',ckn:'kn',cport:'port',cyear:'year'}[id];ci[k]=+e.target.value;drawCII();}));
+drawCII();onTheme(drawCII);
+
+</script>

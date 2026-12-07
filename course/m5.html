@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Course shell: lesson rail left, reading column, wide instrument panels. Geist, neutral greys, one blue accent. */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --sunk:#FAFAFA; --ink:#0A0A0A; --muted:#666666; --line:#EAEAEA;
+  --sea:#0068D6; --sea-soft:#EAF3FF; --crane:#F5A623; --crane-ink:#A35200; --crane-soft:#FFF4E0;
+  --port3:#7D3FD0; --hull:#8F8F8F; --hold:#F5F5F5; --land:#F0F0F0; --water:#F4F8FD;
+  --good:#118A3E; --bad:#D93036;
+  --f-display:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A0A0A; --surface:#111111; --sunk:#000000; --ink:#EDEDED; --muted:#A1A1A1; --line:#2E2E2E;
+  --sea:#52A8FF; --sea-soft:#0D2847; --crane:#F5B547; --crane-ink:#F5B547; --crane-soft:#2E2210;
+  --port3:#B78AF5; --hull:#6F6F6F; --hold:#161616; --land:#1C1C1C; --water:#0B1220;
+  --good:#3FB867; --bad:#FF6166; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A0A0A; --surface:#111111; --sunk:#000000; --ink:#EDEDED; --muted:#A1A1A1; --line:#2E2E2E;
+  --sea:#52A8FF; --sea-soft:#0D2847; --crane:#F5B547; --crane-ink:#F5B547; --crane-soft:#2E2210;
+  --port3:#B78AF5; --hull:#6F6F6F; --hold:#161616; --land:#1C1C1C; --water:#0B1220;
+  --good:#3FB867; --bad:#FF6166; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.1;text-wrap:balance;margin:0;letter-spacing:-.035em}
+h1{font-size:clamp(2.4rem,5.5vw,3.6rem);font-weight:700;letter-spacing:-.05em}
+h2{font-size:clamp(1.6rem,3.2vw,2.1rem);font-weight:600}
+h3{font-size:1.05rem;font-weight:600;letter-spacing:-.02em}
+p{margin:0}
+a{color:var(--sea)}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.mono{font-family:var(--f-mono)} .num{font-variant-numeric:tabular-nums}
+
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;padding-block:32px 80px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:16px 64px}}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;display:flex;flex-direction:column;gap:18px}
+.rail .kicker{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rail .home{font-size:.82rem;color:var(--muted);text-decoration:none}
+.rail .home:hover{color:var(--ink)}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rail a.l{display:flex;gap:10px;align-items:baseline;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:.9rem;line-height:1.3}
+.rail a.l:hover{background:var(--sunk)}
+.rail a .short{display:none}
+@media (max-width:900px){
+  .rail{position:static;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .rail ol{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .rail a.l{font-size:.8rem;padding:4px 8px;border:1px solid var(--line)}
+  .rail a .label{display:none}
+  .rail a .short{display:inline}
+}
+
+main{min-width:0;display:flex;flex-direction:column;gap:72px}
+.prose{max-width:66ch;display:flex;flex-direction:column;gap:16px}
+.lede{font-size:1.12rem;color:var(--muted)}
+.lesson{display:flex;flex-direction:column;gap:24px;scroll-margin-top:24px}
+.tag{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.04em;color:var(--muted)}
+.tag .box{border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:2px 8px;font-weight:500}
+.tag .box b{background:var(--ink);color:var(--bg);padding:0 4px;margin-left:4px;font-weight:500;border-radius:2px}
+.hero{display:flex;flex-direction:column;gap:20px;padding-top:8px}
+.hero .eyebrow{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgb(0 0 0 / .04);padding:20px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.panel-head .hint{font-size:.82rem;color:var(--muted)}
+.seg{display:inline-flex;align-self:flex-start;max-width:100%;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:.85rem;padding:6px 12px;background:transparent;color:var(--ink);border:0;border-right:1px solid var(--line);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn{font:inherit;font-size:.88rem;padding:8px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 24px}
+.ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sea)}
+input[type=text],select{font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);min-width:0;width:100%}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.readout div{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.readout span{font-size:.74rem;color:var(--muted)}
+.readout strong{font-family:var(--f-mono);font-weight:500;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.readout strong.big{color:var(--sea)}
+.readout strong.txt{font-family:var(--f-body);font-size:.98rem;font-weight:600;line-height:1.35}
+.status{font-size:.88rem;padding:10px 12px;border-radius:8px;background:var(--sunk);border:1px solid var(--line)}
+.status.warn{background:var(--crane-soft)}
+.status.bad{color:var(--bad)}
+.status.good{color:var(--good)}
+
+.svgwrap,.chart{width:100%;overflow-x:auto}
+.svgwrap svg,.chart svg{display:block;width:100%;height:auto}
+.chart svg{min-width:520px}
+svg text{font-family:var(--f-mono)}
+.chart text{font-size:11px;fill:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:1px solid var(--line);background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:6px;border-radius:8px}
+.card h3{font-size:1.02rem}
+.card p{font-size:.9rem;color:var(--muted)}
+.callout{border:1px solid var(--line);border-radius:8px;background:var(--sunk);padding:14px 16px;max-width:66ch;display:flex;flex-direction:column;gap:6px}
+.callout strong{font-family:var(--f-display);font-size:1.02rem;font-weight:600}
+.fine{font-size:.82rem;color:var(--muted);max-width:72ch}
+.sources{display:flex;flex-direction:column;gap:8px;font-size:.92rem;max-width:72ch;padding-left:18px;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+table.t{border-collapse:collapse;width:100%;font-size:.88rem}
+table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-weight:500;color:var(--muted);font-size:.78rem}
+table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.term{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:1px dotted var(--sea);cursor:help}
+#pop{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--bg);font-size:.86rem;line-height:1.45;padding:10px 12px;border-radius:8px;box-shadow:0 6px 24px rgb(0 0 0 / .18)}
+#pop b{display:block;font-family:var(--f-mono);font-weight:500;font-size:.76rem;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.rail .home-link{display:inline-block;font-size:.8rem;color:var(--muted);text-decoration:none;margin:4px 0 8px}
+.rail .home-link:hover{color:var(--ink)}
+.player{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.player .btn{min-width:92px}
+.player input[type=range]{flex:1 1 200px;min-width:140px}
+.player .clock{font-size:1rem;font-weight:500;min-width:8ch;text-align:right;color:var(--ink)}
+
+
+</style>
+
+<div class="shell" data-module="05">
+  <nav class="rail" aria-label="Lessons">
+    <div class="kicker">Module 5 · The box</div>
+    <a class="home-link" href="index.html">← All modules</a>
+    <ol>
+      <li><a class="l" href="#hook"><span class="label">Read a box</span><span class="short">Intro</span></a></li>
+      <li><a class="l" href="#l1"><span class="label">Weight or volume first</span><span class="short">1</span></a></li>
+      <li><a class="l" href="#l2"><span class="label">Weigh it before it sails</span><span class="short">2</span></a></li>
+      <li><a class="l" href="#l3"><span class="label">Pack it so it stays put</span><span class="short">3</span></a></li>
+      <li><a class="l" href="#deeper"><span class="label">Go deeper</span><span class="short">Sources</span></a></li>
+    </ol>
+  </nav>
+  <main>
+    <section class="hero lesson" id="hook">
+      <div class="eyebrow">Container shipping course · Module 5</div>
+      <h1>The Box</h1>
+      <p class="lede" style="max-width:62ch">Every container carries an identity card on its doors. The markings tell a crane driver, a customs officer or a computer what the box is, who owns it and how much it may weigh. Tap a marking, or type in a container number to check it.</p>
+      <div class="panel">
+        <div class="panel-head"><h3>The door end of a 40-foot high cube</h3><span class="hint">Markings follow ISO 6346 · example box</span></div>
+        <div class="two">
+          <div class="svgwrap" id="door"></div>
+          <div>
+            <p class="status" id="markNote" style="margin-top:0"></p>
+            <div class="ctl" style="margin-top:16px"><label for="cn">Check a container number</label><input type="text" id="cn" value="MSKU 907032 3" maxlength="16" autocomplete="off" spellcheck="false"></div>
+            <div class="readout" id="cnOut" style="margin-top:12px"></div>
+            <div class="svgwrap" id="cnSteps" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lesson" id="l1">
+      <div class="tag"><span class="box" data-cn="1"></span><span>Lesson 1 · 10 min</span></div>
+      <h2>Weight or volume first</h2>
+      <div class="prose">
+        <p>A box can fill up in two ways. Dense cargo such as tiles, metal or paper reaches the weight limit long before the box is full; shippers say it <em>weighs out</em>. Light cargo such as furniture, garments or plastic toys fills the space first and <em>cubes out</em>. This is why heavy cargo usually goes in 20-foot boxes and light cargo in 40-foot high cubes.</p>
+        <p>Pick a cargo or set the density yourself, then compare the box types.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>How much fits</h3><span class="hint">Typical inside dimensions and ratings · individual boxes vary</span></div>
+        <div class="seg" role="group" aria-label="Cargo" id="cargoSeg"></div>
+        <div class="controls">
+          <div class="ctl"><label for="dens">Cargo density as packed, kg per m³ <output id="o-dens"></output></label><input type="range" id="dens" min="50" max="2500" step="10" value="300"></div>
+          <div class="ctl"><label for="eff">Usable share of the inside volume <output id="o-eff"></output></label><input type="range" id="eff" min="60" max="95" value="85"></div>
+          <div class="ctl"><label for="road">Weight limit on the road leg <output id="o-road"></output></label><input type="range" id="road" min="15" max="30" step="0.5" value="30"></div>
+        </div>
+        <div class="svgwrap" id="fitBars"></div>
+        <p class="status" id="fitNote"></p>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>Reefers</h3><p>Insulated walls make the inside smaller, and a built-in refrigeration unit runs on ship or terminal power. They carry fruit, meat, fish and medicines at set temperatures.</p></div>
+        <div class="card"><h3>Open top and flat rack</h3><p>For cargo too tall or too wide for a closed box, such as machinery or vehicles. They take more space on the ship and usually cost more to ship.</p></div>
+        <div class="card"><h3>Tanks</h3><p>A steel tank inside a 20-foot frame, for liquids such as chemicals, food oils or spirits. It can still be handled like any other box.</p></div>
+      </div>
+    </section>
+
+    <section class="lesson" id="l2">
+      <div class="tag"><span class="box" data-cn="2"></span><span>Lesson 2 · 8 min</span></div>
+      <h2>Weigh it before it sails</h2>
+      <div class="prose">
+        <p>Ships are planned using the weight declared for each box. If boxes are heavier than declared, stacks can collapse, lashings fail and stability calculations go wrong. Investigations after several accidents found many boxes much heavier than their paperwork said.</p>
+        <p>Since 1 July 2016, the <button class="term" data-t="SOLAS">SOLAS</button> convention has required a <button class="term" data-t="VGM">verified gross mass</button> for every packed export container before it is loaded. The shipper is responsible and has two options: weigh the packed box (method 1), or weigh everything that goes in and add the box’s tare weight (method 2). Try method 2.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Method 2: add it all up</h3><span class="hint">Example shipment of packaged goods</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="ctn">Cartons <output id="o-ctn"></output></label><input type="range" id="ctn" min="0" max="1200" step="10" value="720"></div>
+          <div class="ctl"><label for="ckg">Weight per carton, kg <output id="o-ckg"></output></label><input type="range" id="ckg" min="2" max="40" step="0.5" value="18.5"></div>
+          <div class="ctl"><label for="pal">Pallets (about 22 kg each) <output id="o-pal"></output></label><input type="range" id="pal" min="0" max="24" value="20"></div>
+          <div class="ctl"><label for="dun">Dunnage, straps and airbags, kg <output id="o-dun"></output></label><input type="range" id="dun" min="0" max="400" step="10" value="120"></div>
+          <div class="ctl"><label for="decl">Weight the booking said, tonnes <output id="o-decl"></output></label><input type="range" id="decl" min="5" max="30" step="0.1" value="14"></div>
+          <div class="ctl"><label for="tol">Tolerance the authority applies <output id="o-tol"></output></label><input type="range" id="tol" min="2" max="10" step="0.5" value="5"></div>
+        </div>
+        <div class="readout" id="vgmOut"></div>
+        <div class="svgwrap" id="vgmBar"></div>
+        <p class="status" id="vgmNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l3">
+      <div class="tag"><span class="box" data-cn="3"></span><span>Lesson 3 · 8 min</span></div>
+      <h2>Pack it so it stays put</h2>
+      <div class="prose">
+        <p>A box at sea rolls, pitches and drops. Cargo that is not braced shifts, crushes itself or bursts through the walls. On the road, a box with its weight all at one end can overload an axle or tip a trailer. The IMO/ILO/UNECE Code of Practice for Packing of Cargo Transport Units (the <button class="term" data-t="CTU Code">CTU Code</button>) sets out how to do it.</p>
+        <p>One common rule of thumb from packing guides: keep the centre of gravity near the middle of the box, with no more than about 60% of the cargo weight in either half. Tap the floor sections of this 40-foot box to load them.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Load a 40-foot floor</h3><span class="hint">Tap a section: 0 → 1 → 2 → 4 → 6 t</span></div>
+        <div class="tools"><button type="button" class="btn" id="pk-even">Spread evenly</button><button type="button" class="btn" id="pk-door">Heavy at the door</button><button type="button" class="btn" id="pk-clear">Empty</button></div>
+        <div class="svgwrap" id="floor"></div>
+        <div class="readout" id="floorOut"></div>
+        <p class="status" id="floorNote"></p>
+      </div>
+      <div class="callout"><strong>Fill the gaps</strong><p>Weight distribution is only half the job. Gaps between cargo and walls let loads gather speed before they hit something. Packers fill them with dunnage, airbags or timber bracing, and lash heavy items to the box’s lashing points.</p></div>
+    </section>
+
+    <section class="lesson" id="deeper">
+      <h2>Go deeper</h2>
+      <ul class="sources">
+        <li><a href="https://www.bic-code.org" target="_blank" rel="noopener">BIC</a>: the register of owner codes, with a public lookup and a check-digit calculator.</li>
+        <li><a href="https://www.iso.org/standard/83558.html" target="_blank" rel="noopener">ISO 6346</a>: coding, identification and marking of freight containers.</li>
+        <li><a href="https://www.imo.org/en/OurWork/Safety/Pages/Verification-of-the-gross-mass.aspx" target="_blank" rel="noopener">IMO: verified gross mass</a>, with the SOLAS guidelines (MSC.1/Circ.1475).</li>
+        <li><a href="https://unece.org/transport/intermodal-transport/ctu-code" target="_blank" rel="noopener">UNECE: CTU Code</a>: the full packing code and its informative annexes.</li>
+      </ul>
+      <p class="fine">Content written for this course. The example door markings use the course’s own XCSU code. Dimensions and weights are typical values; always use the figures on the actual box’s data plate.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+/* shared helpers: $, css(), number format, ISO 6346 lesson tags, glossary popovers, theme redraw */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const usd=n=>(n<0?'−$':'$')+fmt(Math.abs(Math.round(n)));
+const ISO_MAP={};(()=>{let v=10;for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(v%11===0)v++;ISO_MAP[c]=v++;}})();
+function isoCheck(s){let sum=0;for(let i=0;i<10;i++){const ch=s[i];sum+=(/[0-9]/.test(ch)?+ch:ISO_MAP[ch])*Math.pow(2,i);}return sum%11%10;}
+function initPage(GL){
+  const mod=(document.querySelector('[data-module]')||{dataset:{}}).dataset.module||'00';
+  $$('[data-cn]').forEach(el=>{const serial=String(mod).padStart(2,'0')+'00'+String(el.dataset.cn).padStart(2,'0');
+    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = module and lesson, boxed check digit.';});
+  const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','tooltip');document.body.appendChild(pop);
+  const G=GL||{};
+  const show=b=>{const k=b.dataset.t;pop.innerHTML=`<b>${k}</b>${G[k]||''}`;pop.hidden=false;const r=b.getBoundingClientRect();const w=Math.min(300,innerWidth-32);pop.style.maxWidth=w+'px';
+    let left=r.left+scrollX;left=Math.max(16,Math.min(left,scrollX+innerWidth-w-16));pop.style.left=left+'px';pop.style.top=(r.bottom+scrollY+8)+'px';};
+  $$('.term').forEach(b=>{b.addEventListener('mouseenter',()=>show(b));b.addEventListener('mouseleave',()=>pop.hidden=true);b.addEventListener('focus',()=>show(b));b.addEventListener('blur',()=>pop.hidden=true);b.addEventListener('click',e=>{e.stopPropagation();show(b);});});
+  document.addEventListener('click',e=>{if(!e.target.closest('.term'))pop.hidden=true;});
+}
+const REDRAW=[];
+function onTheme(f){REDRAW.push(f);}
+(function(){const run=()=>REDRAW.forEach(f=>f());const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',run);
+  new MutationObserver(run).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});})();
+function segGroup(sel,cb){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>{$$(sel+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b);}));}
+/* motion: GSAP player (play/pause, replay, scrub, play once on first view). Falls back to static drawings when GSAP is missing. */
+const HAS_GSAP=typeof gsap!=='undefined', RMOT=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function makePlayer(host){
+  if(!HAS_GSAP){host.hidden=true;return null;}
+  host.classList.add('player');
+  host.innerHTML=`<button type="button" class="btn primary" data-a="pp">▶ Play</button><button type="button" class="btn" data-a="rp">↺ Replay</button><input type="range" min="0" max="1000" value="0" aria-label="Scrub through the animation"><span class="clock mono num"></span>`;
+  const pp=host.querySelector('[data-a="pp"]'),rp=host.querySelector('[data-a="rp"]'),sc=host.querySelector('input'),ck=host.querySelector('.clock');
+  const P={tl:null,onUpdate:null,
+    btn(){const on=P.playing();pp.textContent=on?'❚❚ Pause':'▶ Play';pp.setAttribute('aria-label',on?'Pause':'Play');},
+    clock(t){ck.textContent=t;},
+    playing(){return !!P.tl&&!P.tl.paused()&&P.tl.progress()<1;},
+    tick(){if(!P.tl)return;sc.value=Math.round(P.tl.progress()*1000);P.onUpdate&&P.onUpdate(P.tl.time());},
+    load(tl,o={}){
+      if(P.tl)P.tl.kill();P.tl=tl;tl.pause();
+      tl.eventCallback('onUpdate',P.tick);tl.eventCallback('onComplete',P.btn);
+      const at=o.at===undefined?(RMOT?'end':'start'):o.at;
+      if(at==='end')tl.progress(1,true);else if(typeof at==='number')tl.seek(Math.min(at,tl.duration()),true);else tl.progress(0,true);
+      P.tick();if(o.play&&!RMOT&&tl.progress()<1)tl.play();P.btn();},
+    autoplay(target){if(RMOT||!('IntersectionObserver' in window))return;
+      const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();if(P.tl&&P.tl.progress()===0){P.tl.play();P.btn();}}},{threshold:.4});io.observe(target);}};
+  pp.addEventListener('click',()=>{const t=P.tl;if(!t)return;if(t.progress()===1)t.restart();else t.paused()?t.play():t.pause();P.btn();});
+  rp.addEventListener('click',()=>{if(P.tl){P.tl.restart();P.btn();}});
+  sc.addEventListener('input',()=>{const t=P.tl;if(!t)return;t.pause();t.progress(sc.value/1000);P.tick();P.btn();});
+  return P;
+}
+
+initPage({
+  'SOLAS':'The International Convention for the Safety of Life at Sea, the main IMO treaty on ship safety. Chapter VI covers cargo, including the container weight rule.',
+  'VGM':'Verified gross mass: the total weight of a packed container, including its own tare weight, confirmed by the shipper before loading.',
+  'CTU Code':'IMO/ILO/UNECE Code of Practice for Packing of Cargo Transport Units (2014). Not a treaty, but the reference that regulators, insurers and courts use.',
+});
+
+/* ---------- hook: door markings + check digit ---------- */
+const SER='050001',CD=isoCheck('XCSU'+SER);
+const MARKS=[
+ {k:'owner',r:[272,22,66,28],t:'<strong>Owner code and category.</strong> Three letters registered with the BIC in Paris identify the owner. The fourth letter is the equipment category: U for a freight container, J for detachable equipment such as a generator set, and Z for a trailer or chassis.'},
+ {k:'serial',r:[340,22,90,28],t:'<strong>Serial number.</strong> Six digits that the owner assigns. With the owner code, they give every box in the world a unique identity.'},
+ {k:'check',r:[430,20,28,32],t:'<strong>Check digit.</strong> Calculated from the other ten characters. If anyone mistypes a letter or swaps two digits, the check digit almost always fails, so terminals and customs systems catch the error at once.'},
+ {k:'type',r:[374,58,100,26],t:'<strong>Size and type code.</strong> 45G1 reads as: 4 = 40 feet long, 5 = 9 ft 6 in high (a high cube), G1 = general-purpose box with vents. A standard-height 20-footer is 22G1, and a 40-foot high-cube reefer is 45R1.'},
+ {k:'weights',r:[34,160,170,78],t:'<strong>Weight ratings.</strong> Max gross is the most the loaded box may weigh, which is 30,480 kg for most modern boxes and higher for some. Tare is the empty box. Payload is the difference: the most cargo it can legally carry.'},
+ {k:'csc',r:[34,300,120,72],t:'<strong>CSC safety approval plate.</strong> Under the 1972 Convention for Safe Containers, every box carries a plate showing its approval, date of manufacture and tested loads. It must also be examined periodically, either every 30 months or under a continuous examination programme.'},
+ {k:'corner',r:[8,8,30,30],t:'<strong>Corner castings.</strong> The eight steel corner fittings are the only points a crane spreader, twistlock or chassis grips. Their size and spacing are standardised by ISO, which is what makes every box fit every crane and ship.'},
+ {k:'bars',r:[192,94,138,322],t:'<strong>Locking bars and seal.</strong> The doors close with vertical bars that turn into the frame. After packing, the shipper adds a numbered high-security seal, and its number goes on the shipping documents.'},
+];
+let markI=2;
+function drawDoor(){
+  const ink=css('--ink'),muted=css('--muted'),line=css('--line'),sea=css('--sea'),surface=css('--surface'),crane=css('--crane');
+  const W=520,H=440;let s=`<rect x="8" y="8" width="${W-16}" height="${H-16}" fill="${sea}" rx="4"/>`;
+  for(let x=24;x<W-16;x+=14)s+=`<line x1="${x}" y1="12" x2="${x}" y2="${H-12}" stroke="#000" stroke-opacity=".08"/>`;
+  s+=`<line x1="${W/2}" y1="8" x2="${W/2}" y2="${H-8}" stroke="#000" stroke-opacity=".35" stroke-width="2"/>`;
+  [[8,8],[W-38,8],[8,H-38],[W-38,H-38]].forEach(([x,y])=>s+=`<rect x="${x}" y="${y}" width="30" height="30" fill="#000" fill-opacity=".35" rx="2"/>`);
+  [206,236,286,316].forEach(x=>s+=`<rect x="${x-4}" y="100" width="8" height="${H-130}" fill="#fff" fill-opacity=".55" rx="3"/>`);
+  const tx='#fff';
+  s+=`<text x="278" y="44" font-size="22" font-weight="600" fill="${tx}">XCSU</text><text x="345" y="44" font-size="22" font-weight="600" fill="${tx}">${SER}</text>
+    <rect x="433" y="22" width="22" height="28" fill="none" stroke="${tx}" stroke-width="2"/><text x="444" y="44" text-anchor="middle" font-size="22" font-weight="600" fill="${tx}">${CD}</text>
+    <text x="380" y="78" font-size="20" font-weight="600" fill="${tx}">45G1</text>`;
+  s+=`<g font-size="12" fill="${tx}"><text x="40" y="176">MAX GROSS  30,480 KG</text><text x="40" y="194">TARE        3,880 KG</text><text x="40" y="212">MAX PAYLOAD 26,600 KG</text><text x="40" y="230">CUBE        76.3 CU.M</text></g>`;
+  s+=`<rect x="40" y="306" width="108" height="60" fill="#fff" fill-opacity=".8" rx="3"/><g font-size="8" fill="#333"><text x="46" y="320">CSC SAFETY APPROVAL</text><text x="46" y="334">MFD 03/2024</text><text x="46" y="348">ALLOW STACK 216,000 KG</text><text x="46" y="360">ACEP</text></g>`;
+  MARKS.forEach((m,i)=>{const [x,y,w,h]=m.r,on=i===markI;s+=`<rect class="mk" data-i="${i}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="transparent" stroke="${on?crane:'transparent'}" stroke-width="3" style="cursor:pointer" tabindex="0" role="button" aria-label="${m.k}"/>`;});
+  $('#door').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Container doors with markings">${s}</svg>`;
+  $$('#door .mk').forEach(r=>{const go=()=>{markI=+r.dataset.i;drawDoor();};r.addEventListener('click',go);r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
+  $('#markNote').innerHTML=MARKS[markI].t;
+}
+const VAL=c=>/[0-9]/.test(c)?+c:ISO_MAP[c];
+function checkCN(){
+  const raw=$('#cn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const out=$('#cnOut'),steps=$('#cnSteps');
+  if(!/^[A-Z]{3}[UJZ][0-9]{6}[0-9]?$/.test(raw)){out.innerHTML=`<div><span>Format</span><strong class="txt">Needs 3 letters, then U, J or Z, then 6 digits and the check digit</strong></div>`;steps.innerHTML='';return;}
+  const base=raw.slice(0,10),want=isoCheck(base),given=raw.length===11?+raw[10]:null;
+  const ok=given===null?null:given===want;
+  out.innerHTML=`<div><span>Owner code + category</span><strong>${base.slice(0,3)} ${base[3]}</strong></div><div><span>Serial</span><strong>${base.slice(4)}</strong></div>
+    <div><span>Check digit</span><strong style="color:${ok===null?'var(--ink)':ok?'var(--good)':'var(--bad)'}">${ok===null?want:ok?given+' ✓':given+' ✗ (should be '+want+')'}</strong></div>`;
+  const ink=css('--ink'),muted=css('--muted'),line=css('--line'),sea=css('--sea');
+  const cw=46,W=10*cw+10,H=118;let s='',sum=0;
+  [...base].forEach((c,i)=>{const v=VAL(c),p=v*2**i;sum+=p;const x=5+i*cw;
+    s+=`<rect x="${x}" y="2" width="${cw-4}" height="24" rx="3" fill="none" stroke="${line}"/><text x="${x+(cw-4)/2}" y="19" text-anchor="middle" font-size="14" fill="${ink}" font-weight="600">${c}</text>
+      <text x="${x+(cw-4)/2}" y="44" text-anchor="middle" font-size="11" fill="${muted}">${v}×${2**i}</text><text x="${x+(cw-4)/2}" y="62" text-anchor="middle" font-size="12" fill="${ink}">${p}</text>`;});
+  s+=`<text x="5" y="90" font-size="12" fill="${ink}">Sum ${fmt(sum)} · ÷ 11 leaves ${sum%11}${sum%11===10?' → 0':''} → check digit <tspan font-weight="700" fill="${sea}">${want}</tspan></text>
+     <text x="5" y="110" font-size="11" fill="${muted}">Letters count 10–38, skipping multiples of 11.</text>`;
+  steps.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Check digit calculation" style="min-width:420px">${s}</svg>`;
+}
+$('#cn').value=`XCSU ${SER} ${CD}`;
+$('#cn').addEventListener('input',checkCN);
+drawDoor();checkCN();onTheme(()=>{drawDoor();checkCN();});
+
+/* ---------- lesson 1: weigh out vs cube out ---------- */
+const BOX=[['20′ standard',5.90,2.35,2.39,2.2,30.48],['40′ standard',12.03,2.35,2.39,3.75,30.48],['40′ high cube',12.03,2.35,2.70,3.9,30.48],['45′ high cube',13.56,2.35,2.70,4.8,30.48],['40′ reefer high cube',11.58,2.29,2.55,4.6,34]];
+const CARGO=[['Furniture',150],['Garments',250],['Plastic toys',180],['Paper reels',650],['Wine in cartons',700],['Ceramic tiles',1900]];
+const fit={dens:300,eff:85,road:30};
+function drawFit(){
+  $('#o-dens').textContent=fmt(fit.dens);$('#o-eff').textContent=fit.eff+'%';$('#o-road').textContent=fit.road>=30?'none':fit.road+' t gross';
+  const ink=css('--ink'),muted=css('--muted'),line=css('--line'),sea=css('--sea'),crane=css('--crane');
+  const W=760,rowH=56,H=BOX.length*rowH+30,x0=170,bw=W-x0-140;let s='';
+  const res=BOX.map(([n,l,w,h,tare,mg])=>{const vol=l*w*h,use=vol*fit.eff/100,cap=Math.min(mg,fit.road>=30?mg:fit.road)-tare;
+    const byVol=use*fit.dens/1000,load=Math.min(byVol,cap);return {n,vol,use,cap,load,wPct:load/cap,vPct:load/(fit.dens/1000)/use,lim:byVol>cap?'weight':'space'};});
+  res.forEach((r,i)=>{const y=10+i*rowH;
+    s+=`<text x="0" y="${y+14}" font-size="12" fill="${ink}" font-weight="500">${r.n}</text><text x="0" y="${y+30}" font-size="11" fill="${muted}">${r.vol.toFixed(1)} m³ · ${r.cap.toFixed(1)} t max</text>`;
+    s+=`<rect x="${x0}" y="${y}" width="${bw}" height="14" fill="${line}"/><rect x="${x0}" y="${y}" width="${bw*Math.min(1,r.wPct)}" height="14" fill="${crane}"/>`;
+    s+=`<rect x="${x0}" y="${y+18}" width="${bw}" height="14" fill="${line}"/><rect x="${x0}" y="${y+18}" width="${bw*Math.min(1,r.vPct)}" height="14" fill="${sea}"/>`;
+    s+=`<text x="${x0+bw+10}" y="${y+12}" font-size="12" fill="${ink}">${r.load.toFixed(1)} t</text><text x="${x0+bw+10}" y="${y+30}" font-size="11" fill="${r.lim==='weight'?crane:sea}">${r.lim==='weight'?'weighs out':'cubes out'}</text>`;});
+  s+=`<rect x="${x0}" y="${H-14}" width="10" height="10" fill="${crane}"/><text x="${x0+16}" y="${H-5}" font-size="11" fill="${muted}">weight limit used</text><rect x="${x0+150}" y="${H-14}" width="10" height="10" fill="${sea}"/><text x="${x0+166}" y="${H-5}" font-size="11" fill="${muted}">space used</text>`;
+  $('#fitBars').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weight and space used in each box type" style="min-width:560px">${s}</svg>`;
+  const r20=res[0],r40=res[2];const per=(r)=>r.load/(r.n.startsWith('20')?1:2);
+  $('#fitNote').textContent=`At ${fmt(fit.dens)} kg/m³, ${r40.lim==='space'?'a 40′ high cube fills up before it gets heavy':'even a 40′ high cube hits its weight limit first'}. A 20′ box carries ${r20.load.toFixed(1)} t (${r20.load.toFixed(1)} t per TEU) and a 40′ high cube ${r40.load.toFixed(1)} t (${per(r40).toFixed(1)} t per TEU). `+
+    (fit.dens>800?'Dense cargo goes in 20-footers: a 40-footer would carry hardly more weight and take twice the slot.':'Light cargo goes in high cubes: the extra 30 cm of height is pure payload.')+(fit.road<30?' The road limit lowers what every box can take, which is why inland weight rules shape how shippers load.':'');
+}
+$('#cargoSeg').innerHTML=CARGO.map(c=>`<button type="button" aria-pressed="${c[1]===300}">${c[0]} · ${c[1]} kg/m³</button>`).join('');
+segGroup('#cargoSeg',b=>{const c=CARGO[$$('#cargoSeg button').indexOf(b)];fit.dens=c[1];$('#dens').value=c[1];drawFit();});
+$('#dens').addEventListener('input',e=>{fit.dens=+e.target.value;$$('#cargoSeg button').forEach(x=>x.setAttribute('aria-pressed',false));drawFit();});
+['eff','road'].forEach(id=>$('#'+id).addEventListener('input',e=>{fit[id]=+e.target.value;drawFit();}));
+drawFit();onTheme(drawFit);
+
+/* ---------- lesson 2: VGM method 2 ---------- */
+const vg={ctn:720,ckg:18.5,pal:20,dun:120,decl:14,tol:5},TARE=3750;
+function drawVGM(){
+  $('#o-ctn').textContent=fmt(vg.ctn);$('#o-ckg').textContent=vg.ckg;$('#o-pal').textContent=vg.pal;$('#o-dun').textContent=vg.dun;$('#o-decl').textContent=vg.decl.toFixed(1)+' t';$('#o-tol').textContent='± '+vg.tol+'%';
+  const parts=[['Cartons',vg.ctn*vg.ckg,css('--sea')],['Pallets',vg.pal*22,css('--crane')],['Dunnage',vg.dun,css('--port3')],['Box tare',TARE,css('--hull')]];
+  const cargo=parts.slice(0,3).reduce((a,p)=>a+p[1],0),vgm=cargo+TARE,decl=vg.decl*1000,dev=(vgm-decl)/decl;
+  const within=Math.abs(dev)<=vg.tol/100,over=vgm>30480;
+  $('#vgmOut').innerHTML=`<div><span>Cargo and packing</span><strong>${fmt(cargo)} kg</strong></div><div><span>Box tare (40′ standard)</span><strong>${fmt(TARE)} kg</strong></div>
+    <div><span>Verified gross mass</span><strong class="big">${fmt(vgm)} kg</strong></div><div><span>Difference from booking</span><strong style="color:var(${within?'--good':'--bad'})">${dev>=0?'+':''}${(dev*100).toFixed(1)}%</strong></div>`;
+  const W=760,H=96,max=Math.max(vgm,decl*(1+vg.tol/100),30480)*1.04,sc=(W-20)/max;let x=10,s='';
+  parts.forEach(([n,v,c])=>{s+=`<rect x="${x}" y="14" width="${v*sc}" height="26" fill="${c}"/>`;if(v*sc>60)s+=`<text x="${x+6}" y="31" font-size="11" fill="#fff">${n}</text>`;x+=v*sc;});
+  const ink=css('--ink'),muted=css('--muted'),bad=css('--bad');
+  const dl=10+decl*(1-vg.tol/100)*sc,dh=10+decl*(1+vg.tol/100)*sc;
+  s+=`<rect x="${dl}" y="8" width="${dh-dl}" height="38" fill="${ink}" fill-opacity=".08" stroke="${ink}" stroke-dasharray="3 3"/><text x="${10+decl*sc}" y="62" text-anchor="middle" font-size="11" fill="${ink}">booked ${vg.decl.toFixed(1)} t ± ${vg.tol}%</text>`;
+  s+=`<line x1="${10+30480*sc}" x2="${10+30480*sc}" y1="4" y2="${H-14}" stroke="${bad}"/><text x="${10+30480*sc-4}" y="${H-4}" text-anchor="end" font-size="11" fill="${bad}">max gross 30,480 kg</text>`;
+  $('#vgmBar').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verified gross mass build-up against the booked weight" style="min-width:520px">${s}</svg>`;
+  let note;
+  if(over)note='Over the box’s maximum gross mass. The terminal will refuse it, and some cargo has to come out.';
+  else if(!within&&Math.abs(cargo-decl)<=decl*vg.tol/100)note='The booking figure matches the cargo alone. A very common mistake is to forget the box’s own tare weight, but the VGM must include it.';
+  else if(!within)note='Outside the tolerance. The box will not be loaded until the shipper submits a corrected VGM, and it may miss its ship.';
+  else note='Within tolerance. The shipper signs the VGM and sends it to the carrier and terminal before the cut-off, usually by electronic message.';
+  $('#vgmNote').textContent=note+' SOLAS sets no tolerance itself; each national authority decides how to enforce it.';
+}
+['ctn','ckg','pal','dun','decl','tol'].forEach(id=>$('#'+id).addEventListener('input',e=>{vg[id]=+e.target.value;drawVGM();}));
+drawVGM();onTheme(drawVGM);
+
+/* ---------- lesson 3: floor loading ---------- */
+const STEP=[0,1,2,4,6],N=10,SEC=1.2,PAY=26.7;
+let floor=[2,2,2,2,2,2,2,2,2,2];
+function drawFloor(){
+  const ink=css('--ink'),muted=css('--muted'),line=css('--line'),sea=css('--sea'),bad=css('--bad'),good=css('--good'),crane=css('--crane');
+  const W=760,H=170,x0=40,fw=W-80,sw=fw/N;
+  const tot=floor.reduce((a,b)=>a+b,0),cog=tot?floor.reduce((a,w,i)=>a+w*(i+.5)*SEC,0)/tot:6,front=floor.slice(0,5).reduce((a,b)=>a+b,0),share=tot?Math.max(front,tot-front)/tot:0.5;
+  let s=`<rect x="${x0}" y="30" width="${fw}" height="90" fill="none" stroke="${ink}" stroke-width="2"/><text x="${x0}" y="20" font-size="11" fill="${muted}">front wall</text><text x="${x0+fw}" y="20" text-anchor="end" font-size="11" fill="${muted}">doors</text>`;
+  floor.forEach((w,i)=>{const x=x0+i*sw,h=w/6*86;s+=`<g class="sec" data-i="${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="Section ${i+1}, ${w} tonnes"><rect x="${x+1}" y="31" width="${sw-2}" height="88" fill="transparent"/><rect x="${x+3}" y="${118-h}" width="${sw-6}" height="${h}" fill="${w>=6?crane:sea}" rx="2"/><text x="${x+sw/2}" y="138" text-anchor="middle" font-size="12" fill="${ink}">${w} t</text></g>`;});
+  s+=`<line x1="${x0+fw/2}" x2="${x0+fw/2}" y1="26" y2="124" stroke="${muted}" stroke-dasharray="4 3"/>`;
+  const cx=x0+cog/(N*SEC)*fw,col=share<=0.6?good:share<=0.7?crane:bad;
+  s+=`<path d="M${cx} 150 l-8 14 h16 z" fill="${col}"/><text x="${cx+12}" y="164" font-size="11" fill="${col}">centre of gravity</text>`;
+  $('#floor').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Floor of a 40-foot container with cargo weights per section" style="min-width:560px">${s}</svg>`;
+  $$('#floor .sec').forEach(g=>{const go=()=>{const i=+g.dataset.i;floor[i]=STEP[(STEP.indexOf(floor[i])+1)%STEP.length];drawFloor();};g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
+  const off=cog-6;
+  $('#floorOut').innerHTML=`<div><span>Cargo weight</span><strong style="color:var(${tot>PAY?'--bad':'--ink'})">${tot} t of ${PAY}</strong></div><div><span>Front half / door half</span><strong>${tot?Math.round(front/tot*100):0}% / ${tot?Math.round((tot-front)/tot*100):0}%</strong></div>
+    <div><span>Centre of gravity</span><strong>${Math.abs(off)<0.05?'centred':(Math.abs(off).toFixed(1)+' m toward '+(off<0?'front':'doors'))}</strong></div>`;
+  let n;
+  if(tot>PAY)n='Over the payload. Take weight out before anything else.';
+  else if(!tot)n='Empty. Tap sections to load them.';
+  else if(share>0.7)n='Badly off-centre. On a chassis this overloads one end, and a spreader lifting the box will tilt. Repack or move heavy items toward the middle.';
+  else if(share>0.6)n='Borderline. Shift some weight toward the middle of the box.';
+  else n='Well balanced. The box will lift level and spread its weight evenly over the trailer axles.';
+  if(floor.some(w=>w>=6))n+=' A 6 t load on 1.2 m of floor is a heavy point load: spread it on timber beams and check the box’s floor rating.';
+  $('#floorNote').textContent=n;
+}
+$('#pk-even').addEventListener('click',()=>{floor=Array(N).fill(2);drawFloor();});
+$('#pk-door').addEventListener('click',()=>{floor=[0,0,1,1,1,2,4,4,6,6];drawFloor();});
+$('#pk-clear').addEventListener('click',()=>{floor=Array(N).fill(0);drawFloor();});
+drawFloor();onTheme(drawFloor);
+
+</script>

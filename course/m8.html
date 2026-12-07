@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Runs the Ships</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Course shell: lesson rail left, reading column, wide instrument panels. Geist, neutral greys, one blue accent. */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --sunk:#FAFAFA; --ink:#0A0A0A; --muted:#666666; --line:#EAEAEA;
+  --sea:#0068D6; --sea-soft:#EAF3FF; --crane:#F5A623; --crane-ink:#A35200; --crane-soft:#FFF4E0;
+  --port3:#7D3FD0; --hull:#8F8F8F; --hold:#F5F5F5; --land:#F0F0F0; --water:#F4F8FD;
+  --good:#118A3E; --bad:#D93036;
+  --f-display:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A0A0A; --surface:#111111; --sunk:#000000; --ink:#EDEDED; --muted:#A1A1A1; --line:#2E2E2E;
+  --sea:#52A8FF; --sea-soft:#0D2847; --crane:#F5B547; --crane-ink:#F5B547; --crane-soft:#2E2210;
+  --port3:#B78AF5; --hull:#6F6F6F; --hold:#161616; --land:#1C1C1C; --water:#0B1220;
+  --good:#3FB867; --bad:#FF6166; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A0A0A; --surface:#111111; --sunk:#000000; --ink:#EDEDED; --muted:#A1A1A1; --line:#2E2E2E;
+  --sea:#52A8FF; --sea-soft:#0D2847; --crane:#F5B547; --crane-ink:#F5B547; --crane-soft:#2E2210;
+  --port3:#B78AF5; --hull:#6F6F6F; --hold:#161616; --land:#1C1C1C; --water:#0B1220;
+  --good:#3FB867; --bad:#FF6166; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.1;text-wrap:balance;margin:0;letter-spacing:-.035em}
+h1{font-size:clamp(2.4rem,5.5vw,3.6rem);font-weight:700;letter-spacing:-.05em}
+h2{font-size:clamp(1.6rem,3.2vw,2.1rem);font-weight:600}
+h3{font-size:1.05rem;font-weight:600;letter-spacing:-.02em}
+p{margin:0}
+a{color:var(--sea)}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.mono{font-family:var(--f-mono)} .num{font-variant-numeric:tabular-nums}
+
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;padding-block:32px 80px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:16px 64px}}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;display:flex;flex-direction:column;gap:18px}
+.rail .kicker{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rail .home{font-size:.82rem;color:var(--muted);text-decoration:none}
+.rail .home:hover{color:var(--ink)}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rail a.l{display:flex;gap:10px;align-items:baseline;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:.9rem;line-height:1.3}
+.rail a.l:hover{background:var(--sunk)}
+.rail a .short{display:none}
+@media (max-width:900px){
+  .rail{position:static;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .rail ol{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .rail a.l{font-size:.8rem;padding:4px 8px;border:1px solid var(--line)}
+  .rail a .label{display:none}
+  .rail a .short{display:inline}
+}
+
+main{min-width:0;display:flex;flex-direction:column;gap:72px}
+.prose{max-width:66ch;display:flex;flex-direction:column;gap:16px}
+.lede{font-size:1.12rem;color:var(--muted)}
+.lesson{display:flex;flex-direction:column;gap:24px;scroll-margin-top:24px}
+.tag{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.04em;color:var(--muted)}
+.tag .box{border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:2px 8px;font-weight:500}
+.tag .box b{background:var(--ink);color:var(--bg);padding:0 4px;margin-left:4px;font-weight:500;border-radius:2px}
+.hero{display:flex;flex-direction:column;gap:20px;padding-top:8px}
+.hero .eyebrow{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgb(0 0 0 / .04);padding:20px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.panel-head .hint{font-size:.82rem;color:var(--muted)}
+.seg{display:inline-flex;align-self:flex-start;max-width:100%;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:.85rem;padding:6px 12px;background:transparent;color:var(--ink);border:0;border-right:1px solid var(--line);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn{font:inherit;font-size:.88rem;padding:8px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 24px}
+.ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sea)}
+input[type=text],select{font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);min-width:0;width:100%}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.readout div{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.readout span{font-size:.74rem;color:var(--muted)}
+.readout strong{font-family:var(--f-mono);font-weight:500;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.readout strong.big{color:var(--sea)}
+.readout strong.txt{font-family:var(--f-body);font-size:.98rem;font-weight:600;line-height:1.35}
+.status{font-size:.88rem;padding:10px 12px;border-radius:8px;background:var(--sunk);border:1px solid var(--line)}
+.status.warn{background:var(--crane-soft)}
+.status.bad{color:var(--bad)}
+.status.good{color:var(--good)}
+
+.svgwrap,.chart{width:100%;overflow-x:auto}
+.svgwrap svg,.chart svg{display:block;width:100%;height:auto}
+.chart svg{min-width:520px}
+svg text{font-family:var(--f-mono)}
+.chart text{font-size:11px;fill:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:1px solid var(--line);background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:6px;border-radius:8px}
+.card h3{font-size:1.02rem}
+.card p{font-size:.9rem;color:var(--muted)}
+.callout{border:1px solid var(--line);border-radius:8px;background:var(--sunk);padding:14px 16px;max-width:66ch;display:flex;flex-direction:column;gap:6px}
+.callout strong{font-family:var(--f-display);font-size:1.02rem;font-weight:600}
+.fine{font-size:.82rem;color:var(--muted);max-width:72ch}
+.sources{display:flex;flex-direction:column;gap:8px;font-size:.92rem;max-width:72ch;padding-left:18px;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+table.t{border-collapse:collapse;width:100%;font-size:.88rem}
+table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-weight:500;color:var(--muted);font-size:.78rem}
+table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.term{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:1px dotted var(--sea);cursor:help}
+#pop{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--bg);font-size:.86rem;line-height:1.45;padding:10px 12px;border-radius:8px;box-shadow:0 6px 24px rgb(0 0 0 / .18)}
+#pop b{display:block;font-family:var(--f-mono);font-weight:500;font-size:.76rem;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.rail .home-link{display:inline-block;font-size:.8rem;color:var(--muted);text-decoration:none;margin:4px 0 8px}
+.rail .home-link:hover{color:var(--ink)}
+.player{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.player .btn{min-width:92px}
+.player input[type=range]{flex:1 1 200px;min-width:140px}
+.player .clock{font-size:1rem;font-weight:500;min-width:8ch;text-align:right;color:var(--ink)}
+
+
+</style>
+
+<div class="shell" data-module="08">
+  <nav class="rail" aria-label="Lessons">
+    <div class="kicker">Module 8 · Industry and regulation</div>
+    <a class="home-link" href="index.html">← All modules</a>
+    <ol>
+      <li><a class="l" href="#hook"><span class="label">Merge two lines</span><span class="short">Intro</span></a></li>
+      <li><a class="l" href="#l1"><span class="label">Sharing ships</span><span class="short">1</span></a></li>
+      <li><a class="l" href="#l2"><span class="label">Beyond the ocean</span><span class="short">2</span></a></li>
+      <li><a class="l" href="#l3"><span class="label">Who sets the rules</span><span class="short">3</span></a></li>
+      <li><a class="l" href="#deeper"><span class="label">Go deeper</span><span class="short">Sources</span></a></li>
+    </ol>
+  </nav>
+  <main>
+    <section class="hero lesson" id="hook">
+      <div class="eyebrow">Container shipping course · Module 8</div>
+      <h1>Who Runs the Ships</h1>
+      <p class="lede" style="max-width:62ch">A generation ago, container shipping was spread across dozens of mid-sized lines. By 2026, the top ten ran about 85% of the world’s fleet, and one company, MSC, ran over a fifth on its own. Mergers built most of that. Pick two lines and merge them to see how a competition regulator would measure the result.</p>
+      <div class="panel">
+        <div class="panel-head"><h3>Capacity share by operator, June 2026</h3><span class="hint">Alphaliner data as reported in the trade press · rounded</span></div>
+        <div class="seg" role="group" aria-label="Carriers to merge" id="mSeg"></div>
+        <div class="tools"><button type="button" class="btn" id="mReset">Undo mergers</button></div>
+        <div class="svgwrap" id="shareBar"></div>
+        <div class="readout" id="hhiOut"></div>
+        <p class="status" id="hhiNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l1">
+      <div class="tag"><span class="box" data-cn="1"></span><span>Lesson 1 · 10 min</span></div>
+      <h2>Sharing ships</h2>
+      <div class="prose">
+        <p>A weekly Asia–Europe loop needs a dozen or more ships of the same size. Few lines have enough cargo to fill that many big ships on every route. So lines share them in <button class="term" data-t="VSA">vessel-sharing agreements</button>. Each partner puts in ships and gets slots on all the others. Customers still book and pay each line separately; only the ships are shared.</p>
+        <p>The largest of these agreements are called alliances. They were reshuffled in February 2025, and the map now looks like this.</p>
+      </div>
+      <div class="panel">
+        <div class="seg" role="group" aria-label="Alliance" id="alSeg"></div>
+        <div class="svgwrap" id="alBar"></div>
+        <p class="status" id="alNote"></p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>What pooling buys</h3><span class="hint">Each partner brings the same cargo · illustrative</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="np">Partners in the agreement <output id="o-np"></output></label><input type="range" id="np" min="1" max="4" value="1"></div>
+          <div class="ctl"><label for="vol">Each partner’s weekly cargo, Asia → Europe <output id="o-vol"></output></label><input type="range" id="vol" min="4000" max="20000" step="500" value="9000"></div>
+        </div>
+        <div class="seg" role="group" aria-label="Use the pooled cargo for" id="useSeg"><button type="button" data-u="size" aria-pressed="true">Bigger ships</button><button type="button" data-u="loops" aria-pressed="false">More loops</button></div>
+        <div class="readout" id="vsaOut"></div>
+        <div class="svgwrap" id="vsaSvg"></div>
+        <p class="status" id="vsaNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l2">
+      <div class="tag"><span class="box" data-cn="2"></span><span>Lesson 2 · 8 min</span></div>
+      <h2>Beyond the ocean</h2>
+      <div class="prose">
+        <p>After the record profits of 2021–22, the biggest groups used the cash to buy terminals, forwarders, warehouses and even air cargo fleets. The goal is to own more of the door-to-door chain, so customers depend less on the ocean freight rate, which swings wildly, and more on services that earn steadily. Not every group has chosen the same mix. Tap a group.</p>
+      </div>
+      <div class="panel">
+        <div class="seg" role="group" aria-label="Group" id="grpSeg"></div>
+        <div class="svgwrap" id="grpGrid"></div>
+        <p class="status" id="grpNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l3">
+      <div class="tag"><span class="box" data-cn="3"></span><span>Lesson 3 · 8 min</span></div>
+      <h2>Who sets the rules</h2>
+      <div class="prose">
+        <p>Two kinds of rules apply to container lines. Safety and environmental rules are global and come mainly from the IMO. Commercial rules, such as what lines may agree with each other and how they treat customers, are national or regional. That means a single alliance has to satisfy several regulators at once.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>United States</h3><p>The Federal Maritime Commission oversees agreements between carriers under the Shipping Act. The Ocean Shipping Reform Act of 2022 gave it more powers over unfair practices, refusals to carry export cargo, and demurrage and detention billing.</p></div>
+        <div class="card"><h3>European Union</h3><p>For years, a special block exemption let lines share ships without case-by-case review. The EU let it expire in April 2024. Agreements are now judged under normal competition law, and the lines must assess for themselves whether each one is allowed.</p></div>
+        <div class="card"><h3>China</h3><p>The Ministry of Transport requires carriers to file their rates and agreements, and it reviews alliances that serve Chinese ports. Chinese state-owned groups control a large share of the world’s fleet and terminals.</p></div>
+        <div class="card"><h3>IMO</h3><p>The UN agency for shipping. It writes safety (SOLAS), pollution (MARPOL) and carbon rules that flag states enforce on ships and port states check on arrival. It does not regulate rates or competition.</p></div>
+      </div>
+      <div class="callout"><strong>Flags and owners</strong><p>A ship flies the flag of the country where it is registered, which is often not where its owner is. Panama, Liberia and the Marshall Islands register a large part of the world fleet. The flag state is responsible for checking that the ship meets IMO rules, and port states can inspect and detain ships that do not.</p></div>
+    </section>
+
+    <section class="lesson" id="deeper">
+      <h2>Go deeper</h2>
+      <ul class="sources">
+        <li><a href="https://alphaliner.axsmarine.com/PublicTop100/" target="_blank" rel="noopener">Alphaliner Top 100</a>: free, updated ranking of operators by fleet capacity.</li>
+        <li><a href="https://www.justice.gov/atr/2023-merger-guidelines" target="_blank" rel="noopener">US DOJ and FTC, 2023 Merger Guidelines</a>: where the HHI thresholds used in the merger game come from.</li>
+        <li><a href="https://www.fmc.gov" target="_blank" rel="noopener">US Federal Maritime Commission</a>: carrier agreements, OSRA 2022 rules and complaints.</li>
+        <li><a href="https://competition-policy.ec.europa.eu/sectors/transport_en" target="_blank" rel="noopener">European Commission, competition in transport</a>: the end of the consortia block exemption.</li>
+        <li><a href="https://www.itf-oecd.org" target="_blank" rel="noopener">International Transport Forum (OECD)</a>: independent studies of alliances and carrier concentration.</li>
+      </ul>
+      <p class="fine">Content written for this course. Market shares are from Alphaliner as reported in June 2026 and change every month. HHI here uses global capacity share; regulators look at individual trade lanes, where concentration is usually higher.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+/* shared helpers: $, css(), number format, ISO 6346 lesson tags, glossary popovers, theme redraw */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const usd=n=>(n<0?'−$':'$')+fmt(Math.abs(Math.round(n)));
+const ISO_MAP={};(()=>{let v=10;for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(v%11===0)v++;ISO_MAP[c]=v++;}})();
+function isoCheck(s){let sum=0;for(let i=0;i<10;i++){const ch=s[i];sum+=(/[0-9]/.test(ch)?+ch:ISO_MAP[ch])*Math.pow(2,i);}return sum%11%10;}
+function initPage(GL){
+  const mod=(document.querySelector('[data-module]')||{dataset:{}}).dataset.module||'00';
+  $$('[data-cn]').forEach(el=>{const serial=String(mod).padStart(2,'0')+'00'+String(el.dataset.cn).padStart(2,'0');
+    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = module and lesson, boxed check digit.';});
+  const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','tooltip');document.body.appendChild(pop);
+  const G=GL||{};
+  const show=b=>{const k=b.dataset.t;pop.innerHTML=`<b>${k}</b>${G[k]||''}`;pop.hidden=false;const r=b.getBoundingClientRect();const w=Math.min(300,innerWidth-32);pop.style.maxWidth=w+'px';
+    let left=r.left+scrollX;left=Math.max(16,Math.min(left,scrollX+innerWidth-w-16));pop.style.left=left+'px';pop.style.top=(r.bottom+scrollY+8)+'px';};
+  $$('.term').forEach(b=>{b.addEventListener('mouseenter',()=>show(b));b.addEventListener('mouseleave',()=>pop.hidden=true);b.addEventListener('focus',()=>show(b));b.addEventListener('blur',()=>pop.hidden=true);b.addEventListener('click',e=>{e.stopPropagation();show(b);});});
+  document.addEventListener('click',e=>{if(!e.target.closest('.term'))pop.hidden=true;});
+}
+const REDRAW=[];
+function onTheme(f){REDRAW.push(f);}
+(function(){const run=()=>REDRAW.forEach(f=>f());const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',run);
+  new MutationObserver(run).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});})();
+function segGroup(sel,cb){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>{$$(sel+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b);}));}
+/* motion: GSAP player (play/pause, replay, scrub, play once on first view). Falls back to static drawings when GSAP is missing. */
+const HAS_GSAP=typeof gsap!=='undefined', RMOT=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function makePlayer(host){
+  if(!HAS_GSAP){host.hidden=true;return null;}
+  host.classList.add('player');
+  host.innerHTML=`<button type="button" class="btn primary" data-a="pp">▶ Play</button><button type="button" class="btn" data-a="rp">↺ Replay</button><input type="range" min="0" max="1000" value="0" aria-label="Scrub through the animation"><span class="clock mono num"></span>`;
+  const pp=host.querySelector('[data-a="pp"]'),rp=host.querySelector('[data-a="rp"]'),sc=host.querySelector('input'),ck=host.querySelector('.clock');
+  const P={tl:null,onUpdate:null,
+    btn(){const on=P.playing();pp.textContent=on?'❚❚ Pause':'▶ Play';pp.setAttribute('aria-label',on?'Pause':'Play');},
+    clock(t){ck.textContent=t;},
+    playing(){return !!P.tl&&!P.tl.paused()&&P.tl.progress()<1;},
+    tick(){if(!P.tl)return;sc.value=Math.round(P.tl.progress()*1000);P.onUpdate&&P.onUpdate(P.tl.time());},
+    load(tl,o={}){
+      if(P.tl)P.tl.kill();P.tl=tl;tl.pause();
+      tl.eventCallback('onUpdate',P.tick);tl.eventCallback('onComplete',P.btn);
+      const at=o.at===undefined?(RMOT?'end':'start'):o.at;
+      if(at==='end')tl.progress(1,true);else if(typeof at==='number')tl.seek(Math.min(at,tl.duration()),true);else tl.progress(0,true);
+      P.tick();if(o.play&&!RMOT&&tl.progress()<1)tl.play();P.btn();},
+    autoplay(target){if(RMOT||!('IntersectionObserver' in window))return;
+      const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();if(P.tl&&P.tl.progress()===0){P.tl.play();P.btn();}}},{threshold:.4});io.observe(target);}};
+  pp.addEventListener('click',()=>{const t=P.tl;if(!t)return;if(t.progress()===1)t.restart();else t.paused()?t.play():t.pause();P.btn();});
+  rp.addEventListener('click',()=>{if(P.tl){P.tl.restart();P.btn();}});
+  sc.addEventListener('input',()=>{const t=P.tl;if(!t)return;t.pause();t.progress(sc.value/1000);P.tick();P.btn();});
+  return P;
+}
+
+initPage({
+  'VSA':'Vessel-sharing agreement: carriers jointly run a service, each supplying ships in proportion to the slots it takes. Customers contract with their own carrier.',
+});
+
+/* ---------- hook: merge and HHI ---------- */
+const CAR=[['MSC',21.6],['Maersk',13.8],['CMA CGM',12.7],['COSCO',10.6],['Hapag-Lloyd',7.0],['ONE',6.3],['Evergreen',5.9],['HMM',3.1],['Yang Ming',2.2],['ZIM',2.1]];
+const OTHERS=100-CAR.reduce((a,c)=>a+c[1],0);
+let groups=CAR.map((c,i)=>[i]);let pick=null;
+const gShare=g=>g.reduce((a,i)=>a+CAR[i][1],0);
+const gName=g=>g.map(i=>CAR[i][0]).join(' + ');
+const hhiOf=gs=>gs.reduce((a,g)=>a+gShare(g)**2,0)+OTHERS*0.5; // others: many small lines, each well under 1%
+function drawM(){
+  const sorted=[...groups].sort((a,b)=>gShare(b)-gShare(a));
+  $('#mSeg').innerHTML=groups.map((g,k)=>`<button type="button" data-k="${k}" aria-pressed="${pick===k}">${gName(g)} · ${gShare(g).toFixed(1)}%</button>`).join('');
+  $$('#mSeg button').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;
+    if(pick===null){pick=k;}else if(pick===k){pick=null;}else{const a=groups[pick],c=groups[k];groups=groups.filter((_,j)=>j!==pick&&j!==k);groups.push([...a,...c]);pick=null;}drawM();}));
+  const cols=[css('--sea'),css('--crane'),css('--port3'),css('--good'),css('--bad'),css('--hull')];
+  const W=760,H=74;let x=0,s='';const sc=W/100;
+  sorted.forEach((g,i)=>{const w=gShare(g)*sc;s+=`<rect x="${x}" y="0" width="${w-1}" height="34" fill="${cols[i%cols.length]}" opacity="${g.length>1?1:.75}"/>`;if(w>48)s+=`<text x="${x+5}" y="21" font-size="11" fill="#fff">${g.length>1?'Merged':CAR[g[0]][0]}</text>`;x+=w;});
+  s+=`<rect x="${x}" y="0" width="${W-x}" height="34" fill="${css('--line')}"/><text x="${x+5}" y="21" font-size="11" fill="${css('--muted')}">Others</text>`;
+  const top4=sorted.slice(0,4).reduce((a,g)=>a+gShare(g),0);
+  s+=`<line x1="${top4*sc}" x2="${top4*sc}" y1="0" y2="48" stroke="${css('--ink')}" stroke-width="2"/><text x="${top4*sc}" y="64" text-anchor="middle" font-size="11" fill="${css('--ink')}">top 4: ${top4.toFixed(1)}%</text>`;
+  $('#shareBar').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Market share bar by operator" style="min-width:520px">${s}</svg>`;
+  const base=hhiOf(CAR.map((c,i)=>[i])),h=hhiOf(groups),d=h-base;
+  $('#hhiOut').innerHTML=`<div><span>HHI, global capacity</span><strong class="big">${fmt(h)}</strong></div><div><span>Change from mergers</span><strong style="color:var(${d>100?'--bad':'--ink'})">${d>0?'+':''}${fmt(d)}</strong></div>
+    <div><span>Top 4 share</span><strong>${top4.toFixed(1)}%</strong></div><div><span>Largest operator</span><strong>${gShare(sorted[0]).toFixed(1)}%</strong></div>`;
+  let n;
+  if(pick!==null)n=`${gName(groups[pick])} selected. Now pick a second line to merge with it, or tap it again to cancel.`;
+  else if(d===0)n='The HHI adds up the squared market shares of every firm. Shared out across ten equal firms it would be 1,000; with a single monopolist it would be 10,000. Tap two lines to merge them.';
+  else n=`Under the US merger guidelines, a market above 1,800 counts as highly concentrated, and an increase of more than 100 points in such a market is presumed to harm competition. Globally the industry is ${h>1800?'now above':'still below'} that line. On a single trade lane, where only some lines compete, the same merger would score far higher.`;
+  $('#hhiNote').textContent=n;
+}
+$('#mReset').addEventListener('click',()=>{groups=CAR.map((c,i)=>[i]);pick=null;drawM();});
+drawM();onTheme(drawM);
+
+/* ---------- lesson 1: alliances ---------- */
+const AL=[
+ {k:'Gemini Cooperation',m:['Maersk','Hapag-Lloyd'],t:'Started in February 2025. Instead of calling at many ports on each long loop, it runs fewer, faster mainline services between its own hub terminals and feeds smaller ports with shuttles. Its pitch to customers is reliability: it promised more than 90% of ships on time.'},
+ {k:'Ocean Alliance',m:['CMA CGM','COSCO','Evergreen'],t:'Formed in 2017 and the largest grouping by capacity. Its members have extended it to 2032. It runs a classic multi-port network and is strongest on the transpacific and Asia–Europe.'},
+ {k:'Premier Alliance',m:['ONE','HMM','Yang Ming'],t:'The successor of THE Alliance after Hapag-Lloyd left to join Maersk. With less capacity of its own, it buys and swaps slots with MSC on Asia–North Europe.'},
+ {k:'MSC alone',m:['MSC'],t:'The 2M agreement with Maersk ended in January 2025. As the largest line, MSC now has enough ships to run its own network, adding slot deals where it lacks coverage.'},
+];
+let alI=0;
+function drawAl(){
+  const share=n=>CAR.find(c=>c[0]===n)[1];
+  const tots=AL.map(a=>a.m.reduce((s,n)=>s+share(n),0)),rest=100-tots.reduce((a,b)=>a+b,0);
+  const cols=[css('--sea'),css('--port3'),css('--crane'),css('--good')];
+  const W=760,H=60,sc=W/100;let x=0,s='';
+  AL.forEach((a,i)=>{const w=tots[i]*sc,on=i===alI;s+=`<rect x="${x}" y="4" width="${w-2}" height="30" fill="${cols[i]}" opacity="${on?1:.35}" stroke="${on?css('--ink'):'none'}" stroke-width="2"/><text x="${x+5}" y="24" font-size="11" fill="#fff">${tots[i].toFixed(1)}%</text><text x="${x+2}" y="52" font-size="11" fill="${on?css('--ink'):css('--muted')}">${a.k}</text>`;x+=w;});
+  s+=`<rect x="${x}" y="4" width="${W-x}" height="30" fill="${css('--line')}"/><text x="${x+5}" y="24" font-size="11" fill="${css('--muted')}">${rest.toFixed(0)}% others</text>`;
+  $('#alBar').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of world fleet by alliance" style="min-width:560px">${s}</svg>`;
+  const a=AL[alI];$('#alNote').innerHTML=`<strong>${a.k}</strong> (${a.m.join(', ')}). ${a.t}`;
+}
+$('#alSeg').innerHTML=AL.map((a,i)=>`<button type="button" aria-pressed="${i===0}">${a.k}</button>`).join('');
+segGroup('#alSeg',b=>{alI=$$('#alSeg button').indexOf(b);drawAl();});
+drawAl();onTheme(drawAl);
+
+const vs={np:1,vol:9000,use:'size'},LF=0.85,MAXS=24000,PER_LOOP=12;
+function drawVSA(){
+  $('#o-np').textContent=vs.np;$('#o-vol').textContent=fmt(vs.vol)+' TEU';
+  const alone=Math.min(MAXS,vs.vol/LF);
+  let loops,size;
+  if(vs.use==='size'){const tot=vs.np*vs.vol/LF;loops=Math.ceil(tot/MAXS);size=tot/loops;}else{loops=vs.np;size=Math.min(MAXS,vs.vol/LF);}
+  const idx=Math.pow(size/alone,-0.35)*100;
+  $('#vsaOut').innerHTML=`<div><span>Weekly loops offered</span><strong>${loops}</strong></div><div><span>Ship size</span><strong>${fmt(Math.round(size/500)*500)} TEU</strong></div>
+    <div><span>Ships each partner supplies</span><strong>${(loops*PER_LOOP/vs.np).toFixed(1)}</strong></div><div><span>Cost per slot, alone = 100</span><strong class="big">${Math.round(idx)}</strong></div>`;
+  const W=760,H=50+loops*26,ink=css('--ink'),muted=css('--muted'),sea=css('--sea'),cols=[css('--sea'),css('--port3'),css('--crane'),css('--good')];
+  const AS=['Shanghai','Ningbo','Busan','Xiamen','Shenzhen','Singapore','Tanjung Pelepas','Qingdao'],EU=['Rotterdam','Hamburg','Antwerp','Felixstowe','Le Havre','Gdańsk','Bremerhaven','Southampton'];
+  let s=`<text x="0" y="14" font-size="11" fill="${muted}">Asia</text><text x="${W}" y="14" text-anchor="end" font-size="11" fill="${muted}">North Europe</text>`;
+  for(let i=0;i<loops;i++){const y=44+i*26,c=cols[i%4];s+=`<line x1="10" x2="${W-10}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="${2+size/6000}"/>`;
+    for(let p=0;p<4;p++){const a=AS[(i*2+p)%8],e=EU[(i*3+p)%8];s+=`<circle cx="${30+p*80}" cy="${y}" r="4" fill="${ink}"/><circle cx="${W-270+p*80}" cy="${y}" r="4" fill="${ink}"/>`;if(loops<=2)s+=`<text x="${30+p*80}" y="${y-8}" text-anchor="middle" font-size="10" fill="${muted}">${a}</text><text x="${W-270+p*80}" y="${y-8}" text-anchor="middle" font-size="10" fill="${muted}">${e}</text>`;}}
+  $('#vsaSvg').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly loops between Asia and North Europe" style="min-width:560px">${s}</svg>`;
+  $('#vsaNote').textContent=vs.np===1?'Alone, the line fills one weekly loop with ships sized to its own cargo. Add partners.'
+    :vs.use==='size'?`Pooling the cargo of ${vs.np} lines fills ships ${(size/alone).toFixed(1)} times bigger, which cuts the cost of each slot. That is the logic that drove ships past 20,000 TEU.`
+    :`Each line keeps its ship size, but customers of every partner now get ${loops} weekly departures and a much wider set of port pairs. Lines compete on price and service, not on whose ship it is.`;
+}
+['np','vol'].forEach(k=>$('#'+k).addEventListener('input',e=>{vs[k]=+e.target.value;drawVSA();}));
+segGroup('#useSeg',b=>{vs.use=b.dataset.u;drawVSA();});
+drawVSA();onTheme(drawVSA);
+
+/* ---------- lesson 2: integration matrix ---------- */
+const SEGS=['Container shipping','Port terminals','Forwarding and logistics','Air cargo','Inland: rail, barge, trucking'];
+const GRP=[
+ {k:'MSC',v:[2,2,2,1,2],t:'Privately owned by the Aponte family. Terminals through Terminal Investment Ltd, African logistics through the former Bolloré Africa Logistics (now AGL), an air cargo arm and a large cruise business. It is the most diversified of the group, but kept separate from its shipping brand.'},
+ {k:'Maersk',v:[2,2,2,1,2],t:'The most explicit strategy of turning a shipping line into an “integrated logistics” company. APM Terminals runs its ports, and its logistics arm provides warehousing, customs and air freight.'},
+ {k:'CMA CGM',v:[2,2,2,1,1],t:'Bought CEVA Logistics and then Bolloré Logistics, which made it one of the world’s largest forwarders. It also owns terminals and an air cargo airline.'},
+ {k:'COSCO',v:[2,2,1,0,1],t:'Chinese state-owned group that also owns OOCL. COSCO Shipping Ports is one of the largest terminal operators in the world, with stakes in ports from Piraeus to Chancay in Peru.'},
+ {k:'Hapag-Lloyd',v:[2,1,0,0,1],t:'Stays close to pure shipping. It has built up a terminal business in recent years, but has not bought a large forwarder, partly so it does not compete with forwarders that are its own customers.'},
+];
+let gI=0;
+function drawGrp(){
+  const W=760,rowH=34,H=40+GRP.length*rowH,x0=120,cw=(W-x0)/SEGS.length;
+  const ink=css('--ink'),muted=css('--muted'),sea=css('--sea'),line=css('--line');let s='';
+  SEGS.forEach((g,j)=>{const words=g.split(' ');s+=`<text x="${x0+j*cw+cw/2}" y="14" text-anchor="middle" font-size="11" fill="${muted}">${words.slice(0,2).join(' ')}</text>`+(words.length>2?`<text x="${x0+j*cw+cw/2}" y="28" text-anchor="middle" font-size="11" fill="${muted}">${words.slice(2).join(' ')}</text>`:'');});
+  GRP.forEach((g,i)=>{const y=40+i*rowH,on=i===gI;s+=`<text x="0" y="${y+16}" font-size="12" fill="${on?ink:muted}" font-weight="${on?600:400}">${g.k}</text>`;
+    g.v.forEach((v,j)=>{const cx=x0+j*cw+cw/2;s+=v===2?`<circle cx="${cx}" cy="${y+12}" r="9" fill="${sea}" opacity="${on?1:.45}"/>`:v===1?`<circle cx="${cx}" cy="${y+12}" r="8" fill="none" stroke="${sea}" stroke-width="2.5" opacity="${on?1:.45}"/>`:`<line x1="${cx-6}" x2="${cx+6}" y1="${y+12}" y2="${y+12}" stroke="${line}" stroke-width="2"/>`;});
+    s+=`<rect class="gr" data-i="${i}" x="0" y="${y-4}" width="${W}" height="${rowH-2}" fill="transparent" style="cursor:pointer"/>`;});
+  $('#grpGrid').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Which businesses each shipping group is in" style="min-width:560px">${s}</svg>`;
+  $$('#grpGrid .gr').forEach(r=>r.addEventListener('click',()=>{gI=+r.dataset.i;$$('#grpSeg button').forEach((b,j)=>b.setAttribute('aria-pressed',j===gI));drawGrp();}));
+  $('#grpNote').innerHTML=`<strong>${GRP[gI].k}.</strong> ${GRP[gI].t} <span style="color:var(--muted)">Filled dot: a major business. Ring: a smaller or newer one.</span>`;
+}
+$('#grpSeg').innerHTML=GRP.map((g,i)=>`<button type="button" aria-pressed="${i===0}">${g.k}</button>`).join('');
+segGroup('#grpSeg',b=>{gI=$$('#grpSeg button').indexOf(b);drawGrp();});
+drawGrp();onTheme(drawGrp);
+
+</script>

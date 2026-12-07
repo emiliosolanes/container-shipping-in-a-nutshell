@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Price of a Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky lesson rail on the left (stacks on top on phones), one reading column with wide "instrument" panels for the interactives. */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --sunk:#FAFAFA; --ink:#0A0A0A; --muted:#666666; --line:#EAEAEA;
+  --sea:#0068D6; --sea-soft:#EAF3FF; --crane:#F5A623; --crane-ink:#A35200; --crane-soft:#FFF4E0;
+  --good:#118A3E; --bad:#D93036;
+  --f-display:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A0A0A; --surface:#111111; --sunk:#000000; --ink:#EDEDED; --muted:#A1A1A1; --line:#2E2E2E;
+  --sea:#52A8FF; --sea-soft:#0D2847; --crane:#F5B547; --crane-ink:#F5B547; --crane-soft:#2E2210;
+  --good:#3FB867; --bad:#FF6166; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A0A0A; --surface:#111111; --sunk:#000000; --ink:#EDEDED; --muted:#A1A1A1; --line:#2E2E2E;
+  --sea:#52A8FF; --sea-soft:#0D2847; --crane:#F5B547; --crane-ink:#F5B547; --crane-soft:#2E2210;
+  --good:#3FB867; --bad:#FF6166; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.1;text-wrap:balance;margin:0;letter-spacing:-.035em}
+h1{font-size:clamp(2.4rem,5.5vw,3.6rem);font-weight:700;letter-spacing:-.05em}
+h2{font-size:clamp(1.6rem,3.2vw,2.1rem);font-weight:600}
+h3{font-size:1.05rem;font-weight:600;letter-spacing:-.02em}
+p{margin:0}
+a{color:var(--sea)}
+:focus-visible{outline:2px solid var(--crane);outline-offset:2px}
+.mono{font-family:var(--f-mono)}
+.num{font-variant-numeric:tabular-nums}
+
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;padding-block:32px 80px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:16px 64px}}
+
+/* rail */
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;display:flex;flex-direction:column;gap:18px}
+.rail .kicker{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rail a{display:flex;gap:10px;align-items:baseline;padding:6px 8px;border-radius:4px;text-decoration:none;color:var(--ink);font-size:.92rem;line-height:1.3}
+.rail a:hover{background:var(--sunk)}
+.rail a .short{display:none}
+@media (max-width:900px){
+  .rail{position:static;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .rail ol{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .rail a{font-size:.8rem;padding:4px 8px;border:1px solid var(--line)}
+  .rail a .label{display:none}
+  .rail a .short{display:inline}
+}
+
+main{min-width:0;display:flex;flex-direction:column;gap:72px}
+.prose{max-width:66ch;display:flex;flex-direction:column;gap:16px}
+.prose p{color:var(--ink)}
+.lede{font-size:1.15rem;color:var(--muted)}
+
+/* lesson header with container-number tag */
+.lesson{display:flex;flex-direction:column;gap:24px;scroll-margin-top:24px}
+.tag{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.06em;color:var(--muted)}
+.tag .box{border:1px solid var(--line);border-radius:6px !important;color:var(--ink);padding:2px 8px;border-radius:2px;font-weight:500}
+.tag .box b{background:var(--ink);color:var(--bg);padding:0 4px;margin-left:4px;font-weight:500}
+
+/* hero */
+.hero{display:flex;flex-direction:column;gap:20px;padding-top:8px}
+.hero .eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.02em;color:var(--muted)}
+
+/* instrument panels */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgb(0 0 0 / .04);padding:20px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.panel-head .hint{font-size:.82rem;color:var(--muted)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 24px}
+.ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctl label{font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.ctl label output{font-family:var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sea)}
+.seg{display:inline-flex;align-self:flex-start;max-width:100%;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:.85rem;padding:6px 12px;background:transparent;color:var(--ink);border:0;border-right:1px solid var(--line);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-radius:0}
+
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.readout div{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.readout span{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.readout strong{font-family:var(--f-mono);font-weight:500;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.readout strong.big{color:var(--sea)}
+.status{font-size:.88rem;padding:8px 12px;border-radius:4px;background:var(--sunk)}
+.status.warn{background:var(--crane-soft);color:var(--ink)}
+.status.bad{color:var(--bad)}
+
+.chart{width:100%;overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:520px;height:auto}
+.chart text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+
+.stack{display:flex;height:28px;border-radius:3px;overflow:hidden;background:var(--sunk)}
+.stack div{height:100%;transition:flex-basis .3s}
+.stack-key{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 16px;font-size:.84rem}
+.stack-key div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--line);padding-bottom:3px}
+.stack-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:1px solid var(--line);background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:6px;border-radius:8px}
+.card h3{font-size:1.05rem}
+.card p{font-size:.92rem;color:var(--muted)}
+
+.callout{border:1px solid var(--line);border-radius:8px;background:var(--sunk);padding:14px 16px !important;padding:4px 0 4px 16px;max-width:66ch;display:flex;flex-direction:column;gap:6px}
+.callout strong{font-family:var(--f-display);font-size:1.05rem}
+
+/* quote builder */
+.quote{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.qrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.qrow:last-child{border-bottom:0}
+.qrow .what{display:flex;flex-direction:column;min-width:0}
+.qrow .what small{color:var(--muted);font-size:.8rem;line-height:1.35}
+.qrow .amt{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.qrow.off{opacity:.45}
+.qrow.off .amt{text-decoration:line-through}
+.qrow.total{background:var(--sunk);font-weight:600}
+.qrow.total .amt{font-size:1.2rem;color:var(--sea)}
+.qrow input[type=checkbox]{width:18px;height:18px;accent-color:var(--sea)}
+
+
+/* glossary terms */
+.term{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:1.5px dotted var(--sea);cursor:help}
+#pop{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--bg);font-size:.86rem;line-height:1.45;padding:10px 12px;border-radius:4px;box-shadow:0 6px 24px rgb(0 0 0 / .18)}
+#pop b{display:block;font-family:var(--f-mono);font-weight:500;font-size:.78rem;letter-spacing:.06em;margin-bottom:2px}
+
+.sources{display:flex;flex-direction:column;gap:8px;font-size:.92rem;max-width:72ch}
+.sources li{margin-bottom:6px}
+.fine{font-size:.82rem;color:var(--muted);max-width:72ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="shell">
+  <nav class="rail" aria-label="Lessons">
+    <div class="kicker">Module 7 · Costs &amp; freight rates</div>
+    <a class="home-link" href="index.html" style="display:inline-block;font-size:.8rem;color:var(--muted);text-decoration:none;margin:4px 0 8px">← All modules</a>
+    <ol id="toc"></ol>
+  </nav>
+
+  <main>
+    <!-- HOOK -->
+    <section class="hero lesson" id="hook" data-lesson="0">
+      <div class="eyebrow">Container Shipping in a Nutshell · Module 7</div>
+      <h1>The Price of a Box</h1>
+      <p class="lede" style="max-width:62ch">A 40-foot box from Shanghai to Rotterdam cost about $1,600 to ship in 2019, close to $14,000 in late 2021, and barely $1,200 two years later. The ship, the route and the cargo were the same. This module explains how. You will build a liner service, price the voyage, pay for its carbon, and then quote a customer.</p>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Spot rate, Shanghai → Rotterdam, per 40-ft box</h3>
+          <span class="hint">Tap or hover the line</span>
+        </div>
+        <div class="seg" role="group" aria-label="Compare with">
+          <button type="button" data-cmp="spot" aria-pressed="true">Spot only</button>
+          <button type="button" data-cmp="contract" aria-pressed="false">Spot vs annual contract</button>
+        </div>
+        <div class="chart" id="histChart"></div>
+        <div class="legend" id="histLegend"></div>
+        <p class="status" id="histNote">Each event on the timeline moved supply or demand, not the cost of running ships. Keep that in mind for lesson 4.</p>
+        <p class="fine">Drewry World Container Index, Shanghai–Rotterdam, one reading near the end of each quarter, rounded. Values for 2019–2025 are approximate; 2026 uses the weekly readings of 26 March, 25 June, 24 September and 12 November (latest). This chart shows the shape of the market and is not meant for trading. Check the <a href="https://www.drewry.co.uk/supply-chain-advisors/supply-chain-expertise/world-container-index-assessed-by-drewry" target="_blank" rel="noopener">live index</a> for current levels.</p>
+      </div>
+    </section>
+
+    <!-- LESSON 1 -->
+    <section class="lesson" id="l1" data-lesson="1">
+      <div class="tag"><span class="box" data-cn="1"></span><span>Lesson 1 · 6 min</span></div>
+      <h2>Why liner economics behave strangely</h2>
+      <div class="prose">
+        <p>A container line sells space on a timetable. The ship leaves on Tuesday whether it is full or not, so almost all the cost of the voyage is fixed before the first box is booked. That one fact explains three habits of container freight prices.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>Prices can sink to the cost of one more box</h3><p>When ships sail half full, loading one extra box adds only some handling and a little fuel. In a price war, rates can fall close to that level, far below what the whole voyage costs.</p></div>
+        <div class="card"><h3>Prices jump far more than costs</h3><p>The fleet cannot grow quickly, because a new ship takes two to three years to build. When demand outruns it, shippers bid for scarce slots and rates can multiply, as they did in 2021 and again in 2024.</p></div>
+        <div class="card"><h3>The return trip is almost free</h3><p>Asia ships far more to Europe than Europe ships back. The <button class="term" data-t="backhaul">backhaul</button> sails half empty anyway, so any paying cargo helps, and the <button class="term" data-t="headhaul">headhaul</button> has to pay for the round trip.</p></div>
+      </div>
+    </section>
+
+    <!-- LESSON 2 + 3 : calculator -->
+    <section class="lesson" id="l2" data-lesson="2">
+      <div class="tag"><span class="box" data-cn="2"></span><span>Lesson 2 · 12 min</span></div>
+      <h2>Run a weekly Asia–North Europe loop</h2>
+      <div class="prose">
+        <p>A weekly service needs enough ships so that one departs every seven days. If a round trip takes 84 days, you need 12 ships. Lines rarely pick a speed first. They pick how many ships to deploy, then sail just fast enough to keep the timetable.</p>
+        <p>Fuel use rises roughly with the <em>cube</em> of speed, so a ship at 20 knots burns about twice as much per day as at 16 knots. Adding a ship lets every ship slow down. Whether that saves money depends on the price of fuel versus the daily cost of a ship. Try it.</p>
+      </div>
+
+      <div class="panel" id="calc">
+        <div class="panel-head">
+          <h3>Voyage economics</h3>
+          <span class="hint">Illustrative defaults · every input is editable</span>
+        </div>
+        <div class="controls">
+          <div class="ctl"><label>Ship size</label>
+            <div class="seg" role="group" aria-label="Ship size" id="sizeSeg">
+              <button type="button" data-size="8500" aria-pressed="false">8,500 TEU</button>
+              <button type="button" data-size="14000" aria-pressed="true">14,000</button>
+              <button type="button" data-size="24000" aria-pressed="false">24,000</button>
+            </div></div>
+          <div class="ctl"><label>Route</label>
+            <div class="seg" role="group" aria-label="Route" id="routeSeg">
+              <button type="button" data-route="suez" aria-pressed="true">Via Suez</button>
+              <button type="button" data-route="cape" aria-pressed="false">Via Cape of Good Hope</button>
+            </div></div>
+          <div class="ctl"><label for="ships">Ships deployed <output id="o-ships"></output></label><input type="range" id="ships" min="8" max="17" step="1" value="11"></div>
+          <div class="ctl"><label for="fuel">Fuel price, $/tonne <output id="o-fuel"></output></label><input type="range" id="fuel" min="300" max="1000" step="10" value="550"></div>
+          <div class="ctl"><label for="daily">Daily cost per ship <output id="o-daily"></output></label><input type="range" id="daily" min="20000" max="150000" step="1000" value="62000"></div>
+          <div class="ctl"><label for="uh">Headhaul fill, Asia → Europe <output id="o-uh"></output></label><input type="range" id="uh" min="40" max="100" step="1" value="90"></div>
+          <div class="ctl"><label for="ub">Backhaul fill, Europe → Asia <output id="o-ub"></output></label><input type="range" id="ub" min="20" max="100" step="1" value="55"></div>
+          <div class="ctl"><label for="eua">EU carbon price, € per tonne CO₂ <output id="o-eua"></output></label><input type="range" id="eua" min="0" max="150" step="1" value="75"></div>
+          <div class="ctl"><label for="mkt">Market rate per 40-ft box <output id="o-mkt"></output></label><input type="range" id="mkt" min="500" max="10000" step="50" value="2000"></div>
+        </div>
+
+        <div class="readout">
+          <div><span>Speed needed</span><strong id="r-speed"></strong></div>
+          <div><span>Round trip</span><strong id="r-rt"></strong></div>
+          <div><span>Fuel per round trip</span><strong id="r-fuel"></strong></div>
+          <div><span>Cost per 40-ft box</span><strong class="big" id="r-feu"></strong></div>
+          <div><span>Margin at market rate</span><strong id="r-margin"></strong></div>
+        </div>
+        <p class="status" id="calcStatus"></p>
+
+        <div class="chart" id="speedChart"></div>
+        <div class="legend">
+          <span><i style="background:var(--sea)"></i>Via Suez</span>
+          <span><i style="background:var(--crane)"></i>Via Cape</span>
+          <span><i style="background:var(--muted);height:1px;border-top:1px dashed var(--muted)"></i>Market rate</span>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>What to notice</strong>
+        <p>Raise the fuel price to $900 and the cheapest point moves right, toward more ships sailing slower. That is <button class="term" data-t="slow steaming">slow steaming</button>, which lines adopted widely after the 2008 fuel spike. Now drop the daily ship cost to $25,000, as in the 2016 charter slump, and the curve flattens.</p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l3" data-lesson="3">
+      <div class="tag"><span class="box" data-cn="3"></span><span>Lesson 3 · 6 min</span></div>
+      <h2>Where the money goes</h2>
+      <div class="prose">
+        <p>The calculator splits the cost of each loaded box into five buckets. Ship costs cover capital or charter hire plus crew, maintenance and insurance. Fuel is the voyage’s <button class="term" data-t="bunker">bunker</button> bill. Ports and canal covers port dues, pilots, tugs and Suez tolls. Carbon is the EU allowance bill. Cargo and equipment covers boxes, moving empties back, agencies and overheads.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Cost per loaded 40-ft box, by bucket</h3><span class="hint">Linked to the loop above</span></div>
+        <div class="stack" id="stack" role="img" aria-label="Cost breakdown"></div>
+        <div class="stack-key" id="stackKey"></div>
+      </div>
+      <div class="callout">
+        <strong>Try this</strong>
+        <p>Switch between ship sizes. The 24,000 TEU ship has the lowest ship and fuel cost per box, but drop the headhaul fill to 65% and its advantage disappears. This is why carriers that ordered giant ships then fight hard for volume.</p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l4" data-lesson="4">
+      <div class="tag"><span class="box" data-cn="4"></span><span>Lesson 4 · 10 min</span></div>
+      <h2>The Red Sea paradox</h2>
+      <div class="prose">
+        <p>From December 2023, attacks on shipping near the Bab-el-Mandeb strait pushed almost all container lines around the Cape of Good Hope. Asia–Europe spot rates roughly tripled within weeks. Yet the cost of running the diverted loop rose much less. Use the route switch in the calculator, or read the live comparison below.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Suez vs Cape, same ships and same speed</h3><span class="hint">Linked to the loop above</span></div>
+        <div class="readout" id="redsea"></div>
+        <p class="status warn" id="redseaNote"></p>
+      </div>
+      <div class="prose">
+        <p>The answer is capacity. Every loop that goes around Africa needs two or three extra ships to keep a weekly departure, and those ships are taken out of the market. Diversions absorbed something like a tenth of the world fleet at a time when demand was steady. Prices are set by the balance of supply and demand, so they jumped far more than costs did.</p>
+        <p>As of late 2026, lines are moving services back through Suez step by step. The same logic now runs in reverse: ships freed from the long route return to the market, adding to a large wave of new deliveries.</p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l5" data-lesson="5">
+      <div class="tag"><span class="box" data-cn="5"></span><span>Lesson 5 · 10 min</span></div>
+      <h2>Carbon now has a price</h2>
+      <div class="prose">
+        <p>Since 2024, ships of 5,000 gross tonnes and above calling at EU ports must buy an allowance (<button class="term" data-t="EUA">EUA</button>) for each tonne of CO₂ they emit. Coverage was phased in: 40% of 2024 emissions, 70% of 2025 and 100% from 2026, when methane and nitrous oxide are added too. Voyages between two EU ports count in full. Voyages into or out of the EU count half. Calls at nearby non-EU transhipment hubs such as Tanger Med or East Port Said do not break the voyage, so lines cannot dodge the charge by stopping just outside the EU.</p>
+        <p>Every tonne of fuel oil burned releases about 3.15 tonnes of CO₂. The calculator applies the 2026 rules in a simplified way: a few days of intra-EU sailing and time at berth in Europe count in full, the long legs to and from Asia count half, and the rest counts nothing.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Phase-in year</h3><span class="hint">Changes the carbon line in the loop</span></div>
+        <div class="seg" role="group" aria-label="ETS year" id="yearSeg">
+          <button type="button" data-year="0.4" aria-pressed="false">2024 · 40%</button>
+          <button type="button" data-year="0.7" aria-pressed="false">2025 · 70%</button>
+          <button type="button" data-year="1" aria-pressed="true">2026 · 100%</button>
+        </div>
+        <div class="readout">
+          <div><span>CO₂ per round trip</span><strong id="r-co2"></strong></div>
+          <div><span>Tonnes paid for</span><strong id="r-co2paid"></strong></div>
+          <div><span>Carbon bill per round trip</span><strong id="r-ets"></strong></div>
+          <div><span>Per loaded 40-ft box</span><strong class="big" id="r-etsfeu"></strong></div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>FuelEU Maritime</h3><p>Since January 2025, the energy used on EU voyages must get steadily cleaner: 2% lower greenhouse-gas intensity than 2020 levels, rising to 6% in 2030 and 80% in 2050. Lines can pool ships to comply.</p></div>
+        <div class="card"><h3>IMO Net-Zero Framework</h3><p>A global fuel standard with a carbon price was approved in draft in April 2025. Its formal adoption was postponed in October 2025 and is still unresolved, so check the current status before teaching it as settled.</p></div>
+        <div class="card"><h3>On your invoice</h3><p>Carriers pass these costs on as an ETS or “environmental” surcharge per box, usually recalculated every quarter. Lesson 6 shows where it sits in a quote.</p></div>
+      </div>
+    </section>
+
+    <section class="lesson" id="l6" data-lesson="6">
+      <div class="tag"><span class="box" data-cn="6"></span><span>Lesson 6 · 10 min</span></div>
+      <h2>Build a quote</h2>
+      <div class="prose">
+        <p>A shipper rarely sees one price. A quote is a base ocean rate plus a stack of surcharges and local charges. Some track real costs, such as the bunker adjustment (<button class="term" data-t="BAF">BAF</button>) and the carbon surcharge. Others reflect market power, such as a peak season surcharge (<button class="term" data-t="PSS">PSS</button>). <button class="term" data-t="THC">Terminal handling charges</button> are often billed locally, in local currency, to whichever party the sales contract makes responsible.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Quote: one 40-ft dry box, Shanghai → Rotterdam</h3><span class="hint">BAF and ETS are calculated from your loop</span></div>
+        <div class="ctl" style="max-width:420px"><label for="base">Base ocean freight <output id="o-base"></output></label><input type="range" id="base" min="300" max="8000" step="50" value="1100"></div>
+        <div class="quote" id="quote"></div>
+        <p class="fine">Local charge amounts are typical orders of magnitude, not any carrier’s tariff. Real quotes vary by carrier, contract and week.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>Spot</h3><p>A rate for this week’s booking, usually valid for days. You get the market price, good or bad.</p></div>
+        <div class="card"><h3>Contract</h3><p>A fixed rate for a year in exchange for a volume commitment. In 2021 carriers rolled cargo off contracts in favour of spot. In 2023 shippers walked away from them. The hook chart shows why.</p></div>
+        <div class="card"><h3>Index-linked</h3><p>A contract whose rate moves with a public index such as the Drewry WCI or SCFI, plus or minus an agreed spread. It shares the swings between both sides.</p></div>
+      </div>
+    </section>
+
+    <section class="lesson" id="deeper">
+      <h2>Go deeper</h2>
+      <ul class="sources">
+        <li><a href="https://unctad.org/topic/transport-and-trade-logistics/review-of-maritime-transport" target="_blank" rel="noopener">UNCTAD Review of Maritime Transport</a>: yearly fleet, trade and freight market data.</li>
+        <li><a href="https://climate.ec.europa.eu/eu-action/transport/reducing-emissions-shipping-sector_en" target="_blank" rel="noopener">European Commission: reducing emissions from shipping</a>: EU ETS maritime rules and FAQs.</li>
+        <li><a href="https://transport.ec.europa.eu/transport-modes/maritime/decarbonising-maritime-transport-fueleu-maritime_en" target="_blank" rel="noopener">FuelEU Maritime</a>: targets and compliance.</li>
+        <li><a href="https://www.imo.org/en/OurWork/Environment/Pages/GHG-Emissions.aspx" target="_blank" rel="noopener">IMO greenhouse gas work</a>: the Net-Zero Framework, CII and EEXI.</li>
+        <li><a href="https://www.drewry.co.uk/supply-chain-advisors/supply-chain-expertise/world-container-index-assessed-by-drewry" target="_blank" rel="noopener">Drewry World Container Index</a>: weekly spot rates on eight east–west routes.</li>
+      </ul>
+      <p class="fine">Ship costs, fuel use, distances and charges in this module are rounded teaching assumptions built from public sources. They are meant to show how the mechanics work, not to price real cargo. Content written for this course; all figures and charts are original.</p>
+    </section>
+  </main>
+</div>
+<div id="pop" hidden role="tooltip"></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=(n,d=0)=>n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const usd=n=>(n<0?'−$':'$')+fmt(Math.abs(Math.round(n)));
+const usdM=n=>'$'+(n/1e6).toFixed(2)+'m';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- lesson tags as ISO 6346 container numbers ---------- */
+const MAP={};(()=>{let v=10;for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(v%11===0)v++;MAP[c]=v++;}})();
+function checkDigit(s){let sum=0;for(let i=0;i<10;i++){const ch=s[i];sum+=(isNaN(ch)?MAP[ch]:+ch)*Math.pow(2,i);}return sum%11%10;}
+$$('[data-cn]').forEach(el=>{const serial='0700'+String(el.dataset.cn).padStart(2,'0');const own='XCSU';const cd=checkDigit(own+serial);
+  el.innerHTML=`${own} ${serial}<b>${cd}</b>`;el.title='Lesson tags are valid ISO 6346 container numbers. The boxed digit is the check digit.';});
+
+/* ---------- glossary ---------- */
+const GLOSS={
+ 'TEU':'Twenty-foot equivalent unit. One 20-ft box is 1 TEU, a 40-ft box is 2 TEU (also called an FEU). Ship capacity and port volumes are measured in TEU.',
+ 'headhaul':'The busier direction of a trade, here Asia to Europe. Ships sail fuller and rates are higher.',
+ 'backhaul':'The weaker return direction, here Europe to Asia. Ships carry fewer full boxes and many empties going back for reuse.',
+ 'slow steaming':'Sailing well below a ship’s design speed to save fuel, adding ships to keep a weekly schedule.',
+ 'bunker':'Ship fuel. Today mostly very-low-sulphur fuel oil (VLSFO) or heavy fuel oil with a scrubber, and increasingly LNG or methanol.',
+ 'EUA':'EU Allowance. A permit to emit one tonne of CO₂ under the EU Emissions Trading System. Its price is set in the carbon market.',
+ 'BAF':'Bunker adjustment factor. A surcharge that moves with fuel prices, typically recalculated monthly or quarterly using a published formula.',
+ 'PSS':'Peak season surcharge. Added when demand is high, typically in the run-up to Western holiday seasons. It reflects market power more than cost.',
+ 'THC':'Terminal handling charge. Covers lifting the box between ship and yard and moving it in the terminal. Charged at origin and destination.',
+};
+const pop=$('#pop');
+function showPop(btn){const k=btn.dataset.t;pop.innerHTML=`<b>${k.toUpperCase()}</b>${GLOSS[k]||''}`;pop.hidden=false;
+  const r=btn.getBoundingClientRect();const w=Math.min(300,window.innerWidth-32);pop.style.maxWidth=w+'px';
+  let left=r.left+window.scrollX;left=Math.max(16,Math.min(left,window.scrollX+window.innerWidth-w-16));
+  pop.style.left=left+'px';pop.style.top=(r.bottom+window.scrollY+8)+'px';}
+$$('.term').forEach(b=>{b.addEventListener('mouseenter',()=>showPop(b));b.addEventListener('mouseleave',()=>pop.hidden=true);
+  b.addEventListener('focus',()=>showPop(b));b.addEventListener('blur',()=>pop.hidden=true);
+  b.addEventListener('click',e=>{e.stopPropagation();showPop(b);});});
+document.addEventListener('click',e=>{if(!e.target.closest('.term'))pop.hidden=true;});
+
+/* ---------- market history ---------- */
+const Q=['19Q1','19Q2','19Q3','19Q4','20Q1','20Q2','20Q3','20Q4','21Q1','21Q2','21Q3','21Q4','22Q1','22Q2','22Q3','22Q4','23Q1','23Q2','23Q3','23Q4','24Q1','24Q2','24Q3','24Q4','25Q1','25Q2','25Q3','25Q4','26Q1','26Q2','26Q3','26Q4'];
+const SPOT=[1600,1500,1550,1600,1700,1700,2100,4300,8000,10500,14000,13900,13500,11000,7000,2600,1700,1500,1200,2700,3300,7200,6000,4900,2600,2800,2100,2600,2550,4390,3490,3500];
+const EVENTS=[[5,'Lockdowns, then a surge in goods demand'],[10,'Port congestion at its worst'],[14,'Demand fades, ships return'],[19,'Red Sea diversions begin'],[21,'Diversions plus early peak season'],[25,'New ships flood in'],[29,'Hormuz crisis lifts fuel costs, early peak season'],[30,'Suez return frees up ships']];
+// contract: each year fixed at average of previous year's quarters
+const CONTRACT=SPOT.map((_,i)=>{const y=Math.floor(i/4);if(y===0)return 1650;const prev=SPOT.slice((y-1)*4,y*4);return Math.round(prev.reduce((a,b)=>a+b,0)/4/50)*50;});
+let cmpMode='spot';
+function drawHist(){
+  const W=760,H=300,L=56,R=16,T=16,B=36,max=15000;
+  const x=i=>L+i*(W-L-R)/(Q.length-1), y=v=>T+(H-T-B)*(1-v/max);
+  const sea=css('--sea'),crane=css('--crane'),line=css('--line'),ink=css('--ink');
+  let g='';for(let v=0;v<=max;v+=5000){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${line}" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">$${v/1000}k</text>`;}
+  for(let i=0;i<Q.length;i+=4){g+=`<text x="${x(i)}" y="${H-12}" text-anchor="start">20${Q[i].slice(0,2)}</text>`;}
+  const path=a=>a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  const area=`${path(SPOT)} L${x(Q.length-1)} ${y(0)} L${x(0)} ${y(0)} Z`;
+  let ev='';EVENTS.forEach(([i,t],k)=>{ev+=`<g><line x1="${x(i)}" x2="${x(i)}" y1="${y(SPOT[i])-6}" y2="${y(SPOT[i])-18}" stroke="${ink}" stroke-width="1"/><circle cx="${x(i)}" cy="${y(SPOT[i])}" r="3.5" fill="${ink}"/><text x="${x(i)}" y="${y(SPOT[i])-22}" text-anchor="${i>20?'end':'middle'}" style="fill:${ink}">${k+1}</text></g>`;});
+  let cmp='';if(cmpMode==='contract'){cmp=`<path d="${CONTRACT.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ')}" fill="none" stroke="${crane}" stroke-width="2.5" stroke-dasharray="6 4"/>`;}
+  const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Spot freight rate chart 2019 to 2026">
+   ${g}<path d="${area}" fill="${sea}" fill-opacity=".12"/><path d="${path(SPOT)}" fill="none" stroke="${sea}" stroke-width="2.5"/>${cmp}${ev}
+   <line id="hx" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="${ink}" stroke-opacity=".35" visibility="hidden"/>
+   <rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="hhit"/>
+  </svg>`;
+  $('#histChart').innerHTML=svg;
+  $('#histLegend').innerHTML=`<span><i style="background:${sea}"></i>Spot rate</span>`+(cmpMode==='contract'?`<span><i style="background:${crane}"></i>Annual contract, fixed at the previous year’s average</span>`:'')+
+    EVENTS.map(([i,t],k)=>`<span><b style="color:var(--ink)">${k+1}</b> ${t}</span>`).join('');
+  const hit=$('#hhit'),hx=$('#hx'),svgEl=$('#histChart svg');
+  const move=e=>{const pt=svgEl.createSVGPoint();const ev=e.touches?e.touches[0]:e;pt.x=ev.clientX;pt.y=ev.clientY;const p=pt.matrixTransform(svgEl.getScreenCTM().inverse());
+    const i=Math.max(0,Math.min(Q.length-1,Math.round((p.x-L)/((W-L-R)/(Q.length-1)))));hx.setAttribute('x1',x(i));hx.setAttribute('x2',x(i));hx.setAttribute('visibility','visible');
+    $('#histNote').textContent=`20${Q[i].replace('Q',' Q')}${i===Q.length-1?' (to 12 Nov)':''}: spot about ${usd(SPOT[i])}`+(cmpMode==='contract'?`, contract about ${usd(CONTRACT[i])} per 40-ft box.`:' per 40-ft box.');};
+  hit.addEventListener('mousemove',move);hit.addEventListener('touchstart',move,{passive:true});hit.addEventListener('touchmove',move,{passive:true});
+  if(cmpMode==='contract'){const s=SPOT.slice(4).reduce((a,b)=>a+b,0),c=CONTRACT.slice(4).reduce((a,b)=>a+b,0);
+    $('#histNote').textContent=`Shipping 100 boxes a quarter from 2020 to late 2026 would cost about ${usdM(s*100)} on spot and ${usdM(c*100)} on contracts. The total is similar, but the contract shipper wins big in 2021 and loses big in 2023. That is when contracts got broken.`;}
+}
+$$('[data-cmp]').forEach(b=>b.addEventListener('click',()=>{cmpMode=b.dataset.cmp;$$('[data-cmp]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHist();}));
+
+/* ---------- voyage model ---------- */
+const SHIPS={
+ 8500:{teu:8500,daily:50000,fuelRef:70,portDays:10,portCost:100000,suez:300000,vmax:24},
+ 14000:{teu:14000,daily:62000,fuelRef:85,portDays:12,portCost:130000,suez:450000,vmax:23},
+ 24000:{teu:24000,daily:78000,fuelRef:105,portDays:14,portCost:170000,suez:650000,vmax:22.5},
+};
+const ROUTES={suez:22500,cape:29800}; // nautical miles per round trip, 8 port calls
+const CALLS=8, VREF=16, PORT_FUEL=6, AUX=7, CO2F=3.151, EURUSD=1.10, CARGO_PER_TEU=320;
+const S={size:14000,route:'suez',ships:11,fuel:550,daily:62000,uh:90,ub:55,eua:75,mkt:2000,phase:1,base:1100};
+
+function loop(p,N,route){
+  const sh=SHIPS[p.size],nm=ROUTES[route];
+  const seaDays=7*N-sh.portDays; if(seaDays<=0)return null;
+  const speed=nm/(seaDays*24);
+  const perDay=sh.fuelRef*Math.pow(speed/VREF,3)+AUX;
+  const fuelSea=perDay*seaDays, fuelPort=PORT_FUEL*sh.portDays, fuelT=fuelSea+fuelPort;
+  const co2=fuelT*CO2F;
+  // EU ETS simplified: 3 intra-EU sea days + EU berth time at 100%; Asia-EU legs (sea days minus 3 intra-EU and 3 intra-Asia) at 50%
+  const co2Cov=CO2F*(perDay*3 + PORT_FUEL*sh.portDays/2 + 0.5*perDay*Math.max(0,seaDays-6));
+  const co2Paid=co2Cov*p.phase;
+  const ets=co2Paid*p.eua*EURUSD;
+  const loaded=sh.teu*(p.uh+p.ub)/100;
+  const c={ship:N*7*p.daily, fuel:fuelT*p.fuel, port:CALLS*sh.portCost+(route==='suez'?2*sh.suez:0), carbon:ets, cargo:loaded*CARGO_PER_TEU};
+  const total=c.ship+c.fuel+c.port+c.carbon+c.cargo;
+  const headFEU=sh.teu*p.uh/100/2;
+  return {N,speed,rt:7*N,seaDays,fuelT,co2,co2Paid,ets,loaded,c,total,perFEU:2*total/loaded,feasible:speed<=sh.vmax&&speed>=12,tooFast:speed>sh.vmax,
+    bafFEU:fuelT*p.fuel/(loaded/2), etsFEU:ets/(loaded/2), headFEU};
+}
+
+function setOut(id,txt){$('#o-'+id).textContent=txt;}
+function syncOutputs(){setOut('ships',S.ships+' ships');setOut('fuel','$'+S.fuel);setOut('daily',usd(S.daily));setOut('uh',S.uh+'%');setOut('ub',S.ub+'%');setOut('eua','€'+S.eua);setOut('mkt',usd(S.mkt));setOut('base',usd(S.base));}
+
+function drawSpeed(cur){
+  const W=760,H=280,L=60,R=16,T=16,B=40,nMin=8,nMax=17;
+  const pts={suez:[],cape:[]};for(const r of ['suez','cape'])for(let n=nMin;n<=nMax;n++){const m=loop(S,n,r);if(m&&m.feasible)pts[r].push(m);}
+  const all=[...pts.suez,...pts.cape].map(m=>m.perFEU).concat([S.mkt]);
+  let max=Math.ceil(Math.max(...all)*1.1/500)*500, min=Math.max(0,Math.floor(Math.min(...all)*0.85/500)*500);
+  const x=n=>L+(n-nMin)*(W-L-R)/(nMax-nMin), y=v=>T+(H-T-B)*(1-(v-min)/(max-min));
+  const line=css('--line'),sea=css('--sea'),crane=css('--crane'),muted=css('--muted'),ink=css('--ink'),surface=css('--surface');
+  let g='';const step=(max-min)>4000?1000:500;for(let v=min;v<=max;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${line}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${usd(v)}</text>`;
+  for(let n=nMin;n<=nMax;n++)g+=`<text x="${x(n)}" y="${H-20}" text-anchor="middle">${n}</text>`;
+  g+=`<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">Ships deployed in the loop</text>`;
+  const ser=(arr,col)=>arr.length?`<path d="${arr.map((m,i)=>(i?'L':'M')+x(m.N)+' '+y(m.perFEU)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5"/>`+arr.map(m=>`<circle cx="${x(m.N)}" cy="${y(m.perFEU)}" r="3" fill="${col}"/>`).join(''):'';
+  let mk=`<line x1="${L}" x2="${W-R}" y1="${y(S.mkt)}" y2="${y(S.mkt)}" stroke="${muted}" stroke-dasharray="5 4"/><text x="${W-R}" y="${y(S.mkt)-6}" text-anchor="end">market ${usd(S.mkt)}</text>`;
+  let c='';if(cur&&cur.feasible){const col=S.route==='suez'?sea:crane;c=`<circle cx="${x(cur.N)}" cy="${y(cur.perFEU)}" r="7" fill="${surface}" stroke="${col}" stroke-width="3"/><text x="${x(cur.N)}" y="${y(cur.perFEU)-14}" text-anchor="middle" style="fill:${ink};font-weight:500">${usd(cur.perFEU)} at ${cur.speed.toFixed(1)} kn</text>`;}
+  $('#speedChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cost per box against number of ships">${g}${mk}${ser(pts.suez,sea)}${ser(pts.cape,crane)}${c}</svg>`;
+}
+
+const BUCKETS=[['ship','Ship costs','--sea'],['fuel','Fuel','--crane'],['port','Ports & canal','--muted'],['carbon','Carbon','--good'],['cargo','Cargo & equipment','--sea-soft']];
+function render(){
+  syncOutputs();
+  const m=loop(S,S.ships,S.route);
+  const st=$('#calcStatus');
+  if(!m||!m.feasible){
+    ['speed','rt','fuel','feu','margin'].forEach(k=>$('#r-'+k).textContent='—');
+    st.className='status bad';
+    st.textContent=m&&m.tooFast?`With ${S.ships} ships this route needs ${m.speed.toFixed(1)} knots, faster than this ship can sail. Add ships to keep a weekly departure.`:`With ${S.ships} ships the loop would crawl at ${m?m.speed.toFixed(1):'?'} knots, below what the engines are built for. Take a ship out.`;
+  }else{
+    $('#r-speed').textContent=m.speed.toFixed(1)+' kn';
+    $('#r-rt').textContent=m.rt+' days';
+    $('#r-fuel').textContent=fmt(m.fuelT)+' t';
+    $('#r-feu').textContent=usd(m.perFEU);
+    const mg=S.mkt-m.perFEU;const mEl=$('#r-margin');mEl.textContent=usd(mg);mEl.style.color=mg>=0?'var(--good)':'var(--bad)';
+    st.className='status';
+    const wk=m.total;st.textContent=`The loop costs ${usdM(wk)} a week and carries about ${fmt(m.loaded)} loaded TEU per round trip. At ${usd(S.mkt)} a box, it ${mg>=0?'makes':'loses'} about ${usdM(Math.abs(mg)*m.loaded/2)} per sailing.`;
+  }
+  drawSpeed(m);
+  // stack
+  if(m&&m.feasible){const per=k=>2*m.c[k]/m.loaded;
+    $('#stack').innerHTML=BUCKETS.map(([k,,col])=>`<div style="flex-basis:${(100*m.c[k]/m.total).toFixed(2)}%;background:var(${col})" title="${k}"></div>`).join('');
+    $('#stackKey').innerHTML=BUCKETS.map(([k,l,col])=>`<div><span><i style="background:var(${col})"></i>${l}</span><span class="mono num">${usd(per(k))} · ${Math.round(100*m.c[k]/m.total)}%</span></div>`).join('')+`<div><strong>Total</strong><strong class="mono num">${usd(m.perFEU)}</strong></div>`;}
+  // red sea comparison at the same speed
+  const ref=loop(S,S.ships,S.route);
+  if(ref&&ref.feasible){const v=ref.speed,sh=SHIPS[S.size];
+    const nFor=r=>Math.ceil((ROUTES[r]/(v*24)+sh.portDays)/7);
+    const ns=nFor('suez'),nc=nFor('cape');const a=loop(S,ns,'suez'),b=loop(S,nc,'cape');
+    if(a&&b){$('#redsea').innerHTML=`<div><span>Ships needed, Suez</span><strong>${ns}</strong></div><div><span>Ships needed, Cape</span><strong>${nc}</strong></div><div><span>Cost per box, Suez</span><strong>${usd(a.perFEU)}</strong></div><div><span>Cost per box, Cape</span><strong class="big">${usd(b.perFEU)}</strong></div>`;
+      const pct=Math.round(100*(b.perFEU-a.perFEU)/a.perFEU);const capPct=Math.round(100*(nc-ns)/nc);
+      $('#redseaNote').textContent=`At about ${v.toFixed(1)} knots, going around Africa raises the cost of each box by roughly ${pct}%, including the canal tolls saved. But it ties up ${nc-ns} more ships for the same weekly service, so about ${capPct}% of the fleet on this trade disappears from the market.`;}}
+  // ETS
+  if(m&&m.feasible){$('#r-co2').textContent=fmt(m.co2)+' t';$('#r-co2paid').textContent=fmt(m.co2Paid)+' t';$('#r-ets').textContent=usd(m.ets);$('#r-etsfeu').textContent=usd(m.etsFEU);}
+  renderQuote(m);
+}
+
+/* ---------- quote ---------- */
+const QOPT={pss:false,ecs:false};
+function renderQuote(m){
+  const baf=m&&m.feasible?Math.round(m.bafFEU/10)*10:0, ets=m&&m.feasible?Math.round(m.etsFEU/5)*5:0;
+  const rows=[
+    ['base','Base ocean freight','Port to port, set by the market',S.base,true,null],
+    ['baf','Bunker adjustment (BAF)',`Fuel per loaded box in your loop × $${S.fuel}/t`,baf,true,null],
+    ['ets','EU ETS surcharge',`Carbon cost per loaded box in your loop at €${S.eua}`,ets,true,null],
+    ['pss','Peak season surcharge','Only when demand is strong',500,QOPT.pss,'pss'],
+    ['ecs','Emergency / contingency surcharge','e.g. the Red Sea diversion surcharges of 2024',800,QOPT.ecs,'ecs'],
+    ['othc','Origin terminal handling, Shanghai','Billed locally in CNY',190,true,null],
+    ['dthc','Destination terminal handling, Rotterdam','Billed locally in EUR',300,true,null],
+    ['doc','Documentation and security fees','Bill of lading, ISPS',85,true,null],
+  ];
+  let tot=0;const html=rows.map(([k,l,s,v,on,opt])=>{if(on)tot+=v;return `<div class="qrow ${on?'':'off'}">${opt?`<input type="checkbox" id="q-${k}" data-q="${k}" ${on?'checked':''} aria-label="Include ${l}">`:'<span style="width:18px"></span>'}<div class="what"><span>${l}</span><small>${s}</small></div><div class="amt">${usd(v)}</div></div>`;}).join('');
+  $('#quote').innerHTML=html+`<div class="qrow total"><span style="width:18px"></span><div class="what"><span>All-in price per 40-ft box</span><small>Base freight is ${tot?Math.round(100*S.base/tot):0}% of what the shipper pays</small></div><div class="amt">${usd(tot)}</div></div>`;
+  $$('[data-q]').forEach(c=>c.addEventListener('change',()=>{QOPT[c.dataset.q]=c.checked;renderQuote(loop(S,S.ships,S.route));}));
+}
+
+/* ---------- controls ---------- */
+['ships','fuel','daily','uh','ub','eua','mkt','base'].forEach(id=>{$('#'+id).addEventListener('input',e=>{S[id]=+e.target.value;render();});});
+function seg(sel,attr,key,cast){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>{S[key]=cast(b.dataset[attr]);$$(sel+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(key==='size'){S.daily=SHIPS[S.size].daily;$('#daily').value=S.daily;}
+  if(key==='route'||key==='size'){const m=loop(S,S.ships,S.route);if(!m||!m.feasible){for(let n=8;n<=17;n++){const t=loop(S,n,S.route);if(t&&t.feasible&&!t.tooFast){S.ships=n;break;}}$('#ships').value=S.ships;}}
+  render();}));}
+seg('#sizeSeg','size','size',Number);seg('#routeSeg','route','route',String);seg('#yearSeg','year','phase',Number);
+
+/* ---------- toc ---------- */
+const LESSONS=[['hook','Market rollercoaster','Intro'],['l1','Why liner economics are strange','1'],['l2','Run a weekly loop','2'],['l3','Where the money goes','3'],['l4','The Red Sea paradox','4'],['l5','Carbon now has a price','5'],['l6','Build a quote','6'],['deeper','Go deeper','Sources']];
+function updateToc(){
+  $('#toc').innerHTML=LESSONS.map(([id,l,s])=>`<li><a href="#${id}"><span class="label">${l}</span><span class="short">${s}</span></a></li>`).join('');
+}
+updateToc();drawHist();render();
+const mq=window.matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',()=>{drawHist();render();});
+new MutationObserver(()=>{drawHist();render();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>

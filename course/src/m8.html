@@ -1,0 +1,94 @@
+<title>Who Runs the Ships</title>
+<div class="shell" data-module="08">
+  <nav class="rail" aria-label="Lessons">
+    <div class="kicker">Module 8 · Industry and regulation</div>
+    <a class="home-link" href="index.html">← All modules</a>
+    <ol>
+      <li><a class="l" href="#hook"><span class="label">Merge two lines</span><span class="short">Intro</span></a></li>
+      <li><a class="l" href="#l1"><span class="label">Sharing ships</span><span class="short">1</span></a></li>
+      <li><a class="l" href="#l2"><span class="label">Beyond the ocean</span><span class="short">2</span></a></li>
+      <li><a class="l" href="#l3"><span class="label">Who sets the rules</span><span class="short">3</span></a></li>
+      <li><a class="l" href="#deeper"><span class="label">Go deeper</span><span class="short">Sources</span></a></li>
+    </ol>
+  </nav>
+  <main>
+    <section class="hero lesson" id="hook">
+      <div class="eyebrow">Container shipping course · Module 8</div>
+      <h1>Who Runs the Ships</h1>
+      <p class="lede" style="max-width:62ch">A generation ago, container shipping was spread across dozens of mid-sized lines. By 2026, the top ten ran about 85% of the world’s fleet, and one company, MSC, ran over a fifth on its own. Mergers built most of that. Pick two lines and merge them to see how a competition regulator would measure the result.</p>
+      <div class="panel">
+        <div class="panel-head"><h3>Capacity share by operator, June 2026</h3><span class="hint">Alphaliner data as reported in the trade press · rounded</span></div>
+        <div class="seg" role="group" aria-label="Carriers to merge" id="mSeg"></div>
+        <div class="tools"><button type="button" class="btn" id="mReset">Undo mergers</button></div>
+        <div class="svgwrap" id="shareBar"></div>
+        <div class="readout" id="hhiOut"></div>
+        <p class="status" id="hhiNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l1">
+      <div class="tag"><span class="box" data-cn="1"></span><span>Lesson 1 · 10 min</span></div>
+      <h2>Sharing ships</h2>
+      <div class="prose">
+        <p>A weekly Asia–Europe loop needs a dozen or more ships of the same size. Few lines have enough cargo to fill that many big ships on every route. So lines share them in <button class="term" data-t="VSA">vessel-sharing agreements</button>. Each partner puts in ships and gets slots on all the others. Customers still book and pay each line separately; only the ships are shared.</p>
+        <p>The largest of these agreements are called alliances. They were reshuffled in February 2025, and the map now looks like this.</p>
+      </div>
+      <div class="panel">
+        <div class="seg" role="group" aria-label="Alliance" id="alSeg"></div>
+        <div class="svgwrap" id="alBar"></div>
+        <p class="status" id="alNote"></p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>What pooling buys</h3><span class="hint">Each partner brings the same cargo · illustrative</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="np">Partners in the agreement <output id="o-np"></output></label><input type="range" id="np" min="1" max="4" value="1"></div>
+          <div class="ctl"><label for="vol">Each partner’s weekly cargo, Asia → Europe <output id="o-vol"></output></label><input type="range" id="vol" min="4000" max="20000" step="500" value="9000"></div>
+        </div>
+        <div class="seg" role="group" aria-label="Use the pooled cargo for" id="useSeg"><button type="button" data-u="size" aria-pressed="true">Bigger ships</button><button type="button" data-u="loops" aria-pressed="false">More loops</button></div>
+        <div class="readout" id="vsaOut"></div>
+        <div class="svgwrap" id="vsaSvg"></div>
+        <p class="status" id="vsaNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l2">
+      <div class="tag"><span class="box" data-cn="2"></span><span>Lesson 2 · 8 min</span></div>
+      <h2>Beyond the ocean</h2>
+      <div class="prose">
+        <p>After the record profits of 2021–22, the biggest groups used the cash to buy terminals, forwarders, warehouses and even air cargo fleets. The goal is to own more of the door-to-door chain, so customers depend less on the ocean freight rate, which swings wildly, and more on services that earn steadily. Not every group has chosen the same mix. Tap a group.</p>
+      </div>
+      <div class="panel">
+        <div class="seg" role="group" aria-label="Group" id="grpSeg"></div>
+        <div class="svgwrap" id="grpGrid"></div>
+        <p class="status" id="grpNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l3">
+      <div class="tag"><span class="box" data-cn="3"></span><span>Lesson 3 · 8 min</span></div>
+      <h2>Who sets the rules</h2>
+      <div class="prose">
+        <p>Two kinds of rules apply to container lines. Safety and environmental rules are global and come mainly from the IMO. Commercial rules, such as what lines may agree with each other and how they treat customers, are national or regional. That means a single alliance has to satisfy several regulators at once.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>United States</h3><p>The Federal Maritime Commission oversees agreements between carriers under the Shipping Act. The Ocean Shipping Reform Act of 2022 gave it more powers over unfair practices, refusals to carry export cargo, and demurrage and detention billing.</p></div>
+        <div class="card"><h3>European Union</h3><p>For years, a special block exemption let lines share ships without case-by-case review. The EU let it expire in April 2024. Agreements are now judged under normal competition law, and the lines must assess for themselves whether each one is allowed.</p></div>
+        <div class="card"><h3>China</h3><p>The Ministry of Transport requires carriers to file their rates and agreements, and it reviews alliances that serve Chinese ports. Chinese state-owned groups control a large share of the world’s fleet and terminals.</p></div>
+        <div class="card"><h3>IMO</h3><p>The UN agency for shipping. It writes safety (SOLAS), pollution (MARPOL) and carbon rules that flag states enforce on ships and port states check on arrival. It does not regulate rates or competition.</p></div>
+      </div>
+      <div class="callout"><strong>Flags and owners</strong><p>A ship flies the flag of the country where it is registered, which is often not where its owner is. Panama, Liberia and the Marshall Islands register a large part of the world fleet. The flag state is responsible for checking that the ship meets IMO rules, and port states can inspect and detain ships that do not.</p></div>
+    </section>
+
+    <section class="lesson" id="deeper">
+      <h2>Go deeper</h2>
+      <ul class="sources">
+        <li><a href="https://alphaliner.axsmarine.com/PublicTop100/" target="_blank" rel="noopener">Alphaliner Top 100</a>: free, updated ranking of operators by fleet capacity.</li>
+        <li><a href="https://www.justice.gov/atr/2023-merger-guidelines" target="_blank" rel="noopener">US DOJ and FTC, 2023 Merger Guidelines</a>: where the HHI thresholds used in the merger game come from.</li>
+        <li><a href="https://www.fmc.gov" target="_blank" rel="noopener">US Federal Maritime Commission</a>: carrier agreements, OSRA 2022 rules and complaints.</li>
+        <li><a href="https://competition-policy.ec.europa.eu/sectors/transport_en" target="_blank" rel="noopener">European Commission, competition in transport</a>: the end of the consortia block exemption.</li>
+        <li><a href="https://www.itf-oecd.org" target="_blank" rel="noopener">International Transport Forum (OECD)</a>: independent studies of alliances and carrier concentration.</li>
+      </ul>
+      <p class="fine">Content written for this course. Market shares are from Alphaliner as reported in June 2026 and change every month. HHI here uses global capacity share; regulators look at individual trade lanes, where concentration is usually higher.</p>
+    </section>
+  </main>
+</div>

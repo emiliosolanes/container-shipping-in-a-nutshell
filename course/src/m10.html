@@ -1,0 +1,57 @@
+<title>Run the Loop</title>
+<div class="shell" data-module="10">
+  <nav class="rail" aria-label="Sections">
+    <div class="kicker">Final game · Run the loop</div>
+    <a class="home-link" href="index.html">← All modules</a>
+    <ol>
+      <li><a class="l" href="#hook"><span class="label">Briefing</span><span class="short">Brief</span></a></li>
+      <li><a class="l" href="#play"><span class="label">Play</span><span class="short">Play</span></a></li>
+      <li><a class="l" href="#rules"><span class="label">How it works</span><span class="short">Rules</span></a></li>
+    </ol>
+  </nav>
+  <main>
+    <section class="hero lesson" id="hook">
+      <div class="eyebrow">Container shipping course · Final game</div>
+      <h1>Run the Loop</h1>
+      <p class="lede" style="max-width:62ch">You take over a weekly Shanghai–Rotterdam service with eleven 15,000 TEU ships. You run it for two years, eight quarters. Each quarter brings news: war, fuel shocks, congestion, a flood of new ships. You choose the route, the speed, how many ships to charter and how much cargo to lock into contracts. Then you sail and live with the result. Your objectives are just below.</p>
+    </section>
+
+    <section class="lesson" id="play">
+      <div class="panel">
+        <div class="panel-head"><h3>Your objectives</h3><span class="hint">Meet as many as you can by the end of quarter 8</span></div>
+        <div id="objs"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3 id="qTitle">Quarter 1 of 8</h3><span class="hint" id="qHint"></span></div>
+        <div class="callout" id="event" style="margin:0"></div>
+        <div class="svgwrap" id="map"></div>
+        <div id="decide">
+          <div class="seg" role="group" aria-label="Route" id="rtSeg"><button type="button" data-r="suez" aria-pressed="true">Via Suez</button><button type="button" data-r="cape" aria-pressed="false">Via the Cape</button></div>
+          <div class="controls" style="margin-top:12px">
+            <div class="ctl"><label for="kn">Sea speed <output id="o-kn"></output></label><input type="range" id="kn" min="13" max="22" step="0.5" value="16"></div>
+            <div class="ctl"><label for="cs">Westbound cargo on annual contract <output id="o-cs"></output></label><input type="range" id="cs" min="0" max="90" step="10" value="50"></div>
+            <div class="ctl"><span class="lbl">Ships in the loop <output id="o-fleet" style="font-family:var(--f-mono)"></output></span>
+              <div class="tools"><button type="button" class="btn" id="fMinus">Return one</button><button type="button" class="btn" id="fPlus">Charter one more</button></div></div>
+          </div>
+          <div class="readout" id="preview"></div>
+          <div class="tools" style="margin-top:4px"><button type="button" class="btn primary" id="sail">Sail this quarter</button></div>
+        </div>
+        <p class="status" id="result"></p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Logbook</h3><span class="hint">Cumulative profit</span></div>
+        <div class="chart" id="cum"></div>
+        <div class="svgwrap" id="log"></div>
+      </div>
+    </section>
+
+    <section class="lesson" id="rules">
+      <h2>How it works</h2>
+      <div class="prose">
+        <p>Every week one ship must leave Shanghai. The number of ships you need is the round-trip time divided by seven, so a longer route or a slower speed needs more ships. With too few, you miss sailings: you lose that cargo, your reliability falls and customers drift away. Extra ships cost charter hire but make the schedule more robust.</p>
+        <p>Spot rates move with each event. Contract cargo is paid at a rate fixed at the start of each year, so it protects you in a slump and holds you back in a boom. You can change the contract share only in quarters 1 and 5. While the Red Sea is dangerous, every quarter you sail through it there is a one-in-four chance that one of your ships is hit.</p>
+        <p>Fuel follows the cube law (Module 3), carbon is charged under the EU ETS and rated with the CII (Module 9), and the Suez toll, port and handling costs follow the course’s teaching assumptions. The numbers are realistic in size but are not any carrier’s actual costs.</p>
+      </div>
+    </section>
+  </main>
+</div>

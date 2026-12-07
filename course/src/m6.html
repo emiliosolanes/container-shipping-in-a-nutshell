@@ -1,0 +1,102 @@
+<title>Ports and Terminals</title>
+<div class="shell" data-module="06">
+  <nav class="rail" aria-label="Lessons">
+    <div class="kicker">Module 6 · Ports and terminals</div>
+    <a class="home-link" href="index.html">← All modules</a>
+    <ol>
+      <li><a class="l" href="#hook"><span class="label">Why queues explode</span><span class="short">Intro</span></a></li>
+      <li><a class="l" href="#l1"><span class="label">A terminal from above</span><span class="short">1</span></a></li>
+      <li><a class="l" href="#l2"><span class="label">The yard is the clock</span><span class="short">2</span></a></li>
+      <li><a class="l" href="#l3"><span class="label">Demurrage and detention</span><span class="short">3</span></a></li>
+      <li><a class="l" href="#deeper"><span class="label">Go deeper</span><span class="short">Sources</span></a></li>
+    </ol>
+  </nav>
+  <main>
+    <section class="hero lesson" id="hook">
+      <div class="eyebrow">Container shipping course · Module 6</div>
+      <h1>Ports and Terminals</h1>
+      <p class="lede" style="max-width:62ch">A terminal that is 60% busy runs smoothly. At 90%, ships start waiting days for a berth. The relationship is not a straight line, and that is why small problems, such as one late ship or a few slow cranes, turn into the queues seen in 2021. Run the berths and watch the waiting time.</p>
+      <div class="panel">
+        <div class="panel-head"><h3>Berth queue model</h3><span class="hint">Queueing approximation, random arrivals</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="calls">Ship calls per week <output id="o-calls"></output></label><input type="range" id="calls" min="4" max="50" value="16"></div>
+          <div class="ctl"><label for="berths">Berths <output id="o-berths"></output></label><input type="range" id="berths" min="1" max="8" value="4"></div>
+          <div class="ctl"><label for="moves">Container moves per call <output id="o-moves"></output></label><input type="range" id="moves" min="500" max="8000" step="100" value="3000"></div>
+          <div class="ctl"><label for="cranes">Cranes per ship <output id="o-cranes"></output></label><input type="range" id="cranes" min="2" max="8" value="4"></div>
+          <div class="ctl"><label for="mph">Moves per crane-hour <output id="o-mph"></output></label><input type="range" id="mph" min="15" max="40" value="27"></div>
+        </div>
+        <div id="qPlayer"></div>
+        <div class="svgwrap" id="berthSvg"></div>
+        <div class="readout" id="qLive" hidden></div>
+        <div class="readout" id="qOut"></div>
+        <div class="chart" id="qChart"></div>
+        <p class="status" id="qNote"></p>
+        <p class="fine" id="qFine" hidden>The animation is one random fortnight that starts with an empty anchorage, so a single run can come out better or worse than the long-run average above. Run a few to see how much luck matters.</p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l1">
+      <div class="tag"><span class="box" data-cn="1"></span><span>Lesson 1 · 8 min</span></div>
+      <h2>A terminal from above</h2>
+      <div class="prose"><p>A container terminal is a buffer between two transport systems. Ships arrive in large batches once or twice a week. Trucks and trains arrive in small amounts all day. The yard in the middle absorbs the difference. Tap an area of this made-up terminal to see what happens there.</p></div>
+      <div class="panel">
+        <div class="svgwrap" id="plan"></div>
+        <p class="status" id="planNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l2">
+      <div class="tag"><span class="box" data-cn="2"></span><span>Lesson 2 · 8 min</span></div>
+      <h2>The yard is the clock</h2>
+      <div class="prose">
+        <p>A terminal’s capacity is set less by its cranes than by its yard. Every box takes up a ground slot for as long as it waits, so the number of boxes a yard can handle in a year is roughly its slots divided by how long each box stays. That waiting time is called <button class="term" data-t="dwell time">dwell time</button>.</p>
+        <p>When importers leave boxes in the port for longer, because warehouses are full or trucks are scarce, the same yard handles far fewer boxes. Cranes then slow down because they have nowhere to put cargo, and ships wait.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Yard capacity</h3><span class="hint">Static capacity formula · teaching values</span></div>
+        <div class="seg" role="group" aria-label="Yard equipment" id="eqSeg"></div>
+        <div class="controls">
+          <div class="ctl"><label for="ha">Yard area, hectares <output id="o-ha"></output></label><input type="range" id="ha" min="10" max="150" step="5" value="60"></div>
+          <div class="ctl"><label for="dwell">Average dwell, days <output id="o-dwell"></output></label><input type="range" id="dwell" min="2" max="15" step="0.5" value="5"></div>
+          <div class="ctl"><label for="util">Target yard utilisation <output id="o-util"></output></label><input type="range" id="util" min="50" max="90" step="5" value="70"></div>
+        </div>
+        <div class="readout" id="yOut"></div>
+        <div class="chart" id="yChart"></div>
+        <p class="status" id="yNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l3">
+      <div class="tag"><span class="box" data-cn="3"></span><span>Lesson 3 · 10 min</span></div>
+      <h2>Demurrage and detention</h2>
+      <div class="prose">
+        <p>Carriers give importers a number of free days to collect a box from the terminal and to return it empty. After that, they charge. <strong>Demurrage</strong> is charged while the full box stays in the terminal. <strong>Detention</strong> is charged while the box is outside the terminal and has not yet come back empty. Rates usually rise the longer it goes on.</p>
+        <p>The charges are meant to keep boxes moving, but in 2021–22 importers were billed even when they could not collect, because terminals had no appointments or ports were shut. In the US, the Ocean Shipping Reform Act of 2022 and a Federal Maritime Commission rule from 2024 now set what a bill must contain and how quickly it must be sent.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>One 40-foot import box</h3><span class="hint">Example tariff · real tariffs vary by carrier and port</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="dT">Days in the terminal after discharge <output id="o-dT"></output></label><input type="range" id="dT" min="0" max="25" value="7"></div>
+          <div class="ctl"><label for="fT">Free days in the terminal <output id="o-fT"></output></label><input type="range" id="fT" min="0" max="10" value="4"></div>
+          <div class="ctl"><label for="dC">Days at the importer until the empty is back <output id="o-dC"></output></label><input type="range" id="dC" min="0" max="30" value="9"></div>
+          <div class="ctl"><label for="fC">Free days outside <output id="o-fC"></output></label><input type="range" id="fC" min="0" max="14" value="5"></div>
+        </div>
+        <div id="ddPlayer"></div>
+        <div class="svgwrap" id="ddSvg"></div>
+        <div class="readout" id="ddOut"></div>
+        <p class="status" id="ddNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="deeper">
+      <h2>Go deeper</h2>
+      <ul class="sources">
+        <li><a href="https://unctad.org/topic/transport-and-trade-logistics/review-of-maritime-transport" target="_blank" rel="noopener">UNCTAD Review of Maritime Transport</a>: port performance, time in port and connectivity indices.</li>
+        <li><a href="https://www.worldbank.org/en/topic/transport/publication/the-container-port-performance-index" target="_blank" rel="noopener">World Bank and S&amp;P Global, Container Port Performance Index</a>: port time rankings worldwide.</li>
+        <li><a href="https://www.fmc.gov" target="_blank" rel="noopener">US Federal Maritime Commission</a>: rules on demurrage and detention billing.</li>
+      </ul>
+      <p class="fine">Content written for this course. The terminal plan is invented. Queue and yard figures come from simplified textbook formulas and are meant to show the shape of the effect, not to plan a real terminal.</p>
+    </section>
+  </main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
