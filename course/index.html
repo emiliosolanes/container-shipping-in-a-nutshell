@@ -133,6 +133,10 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
 .player .btn{min-width:92px}
 .player input[type=range]{flex:1 1 200px;min-width:140px}
 .player .clock{font-size:1rem;font-weight:500;min-width:8ch;text-align:right;color:var(--ink)}
+/* Author credit at the foot of every page */
+.credit{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:.75rem;letter-spacing:.02em;color:var(--muted)}
+.credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.credit a:hover{color:var(--ink)}
 
 .home{max-width:1120px;margin:0 auto;padding:56px 24px 64px}
 @media (max-width:600px){.home{padding:32px 16px 48px}}
@@ -160,13 +164,14 @@ a.mod.cap{border-color:var(--sea)}
 
 <div class="home" data-module="00">
   <header class="hero">
-    <div class="eyebrow">Container Shipping in a Nutshell · 9 modules and a final game</div>
+    <div class="eyebrow">Container Shipping in a Nutshell · 9 containers and a final game</div>
     <h1>How the box moves the world</h1>
-    <p class="lede" style="max-width:64ch">An interactive course on container shipping, from the steel box itself to the economics of a weekly Asia–Europe loop. Each module is a short read built around models you can change: route finders, stowage puzzles, queue and cost calculators, and a final game. There are no quizzes. The way to learn it is to move the sliders until the result surprises you.</p>
+    <p class="lede" style="max-width:64ch">An interactive course on container shipping, from the steel box itself to the economics of a weekly Asia–Europe loop. Each container is a short read built around models you can change: route finders, stowage puzzles, queue and cost calculators, and a final game. There are no quizzes. The way to learn it is to move the sliders until the result surprises you.</p>
     <div class="path" id="path"></div>
   </header>
   <main id="mods"></main>
-  <footer class="fine">Written for internal use from public sources (UNCTAD, IMO, ISO, BIC, ICC, UNCITRAL, DCSA, EU, FMC and carrier and canal publications). Volatile figures are dated on each page. Each module opens in a new tab.</footer>
+  <footer class="fine">Original material written from public sources (UNCTAD, IMO, ISO, BIC, ICC, UNCITRAL, DCSA, EU, FMC and carrier and canal publications). Volatile figures are dated on each page.
+    <p class="credit">Container Shipping in a Nutshell · by Emilio Solanes · <a href="https://github.com/emiliosolanes/container-shipping-in-a-nutshell">GitHub</a></p></footer>
 </div>
 
 <script>
@@ -180,7 +185,7 @@ function isoCheck(s){let sum=0;for(let i=0;i<10;i++){const ch=s[i];sum+=(/[0-9]/
 function initPage(GL){
   const mod=(document.querySelector('[data-module]')||{dataset:{}}).dataset.module||'00';
   $$('[data-cn]').forEach(el=>{const serial=String(mod).padStart(2,'0')+'00'+String(el.dataset.cn).padStart(2,'0');
-    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = module and lesson, boxed check digit.';});
+    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = container and lesson, boxed check digit.';});
   const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','tooltip');document.body.appendChild(pop);
   const G=GL||{};
   const show=b=>{const k=b.dataset.t;pop.innerHTML=`<b>${k}</b>${G[k]||''}`;pop.hidden=false;const r=b.getBoundingClientRect();const w=Math.min(300,innerWidth-32);pop.style.maxWidth=w+'px';
@@ -235,7 +240,7 @@ const tagFor=n=>{const serial=String(n).padStart(2,'0')+'0000';return `XCSU ${se
 const parts=[...new Set(MODS.map(m=>m.part))];
 $('#mods').innerHTML=parts.map(p=>`<section class="part"><h2>${p}</h2><div class="grid">${MODS.filter(m=>m.part===p).map(m=>`
   <a class="mod${m.n===10?' cap':''}" href="${m.u}">
-    <span class="tag"><span class="box">${tagFor(m.n)}</span><span>${m.n===10?'Final game':'Module '+m.n}</span></span>
+    <span class="tag"><span class="box">${tagFor(m.n)}</span><span>${m.n===10?'Final game':'Container '+m.n}</span></span>
     <h3>${m.t}</h3><p>${m.d}</p><ul>${m.k.map(k=>`<li>${k}</li>`).join('')}</ul></a>`).join('')}</div></section>`).join('');
 $('#path').innerHTML=MODS.map(m=>`<a href="${m.u}">${m.n===10?'Final game':m.n+' · '+m.t}</a>`).join('');
 

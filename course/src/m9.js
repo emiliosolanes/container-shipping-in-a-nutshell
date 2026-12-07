@@ -134,7 +134,7 @@ function blReadout(){
     <div><span>Cargo waits for paper</span><strong class="big" style="color:var(${tgt.wp>0?'--bad':'--good'})">${blR.wp.toFixed(0)} days</strong></div><div><span>Cargo waits with eBL</span><strong>${blR.we.toFixed(1)} days</strong></div>`;};
   if(HAS_GSAP&&!RMOT)gsap.to(blR,{...tgt,duration:.5,ease:'power2.out',overwrite:true,onUpdate:paint});else Object.assign(blR,tgt);
   paint();
-  $('#blNote').textContent=tgt.wp>0?`On this route the ship wins by ${fd(tgt.wp)} days. The box sits in the terminal running up storage and demurrage (Module 6), or the carrier releases it against a bank guarantee, which costs money and carries its own risk. The bank checks remain with an eBL; only the courier legs vanish.`
+  $('#blNote').textContent=tgt.wp>0?`On this route the ship wins by ${fd(tgt.wp)} days. The box sits in the terminal running up storage and demurrage (Container 6), or the carrier releases it against a bank guarantee, which costs money and carries its own risk. The bank checks remain with an eBL; only the courier legs vanish.`
     :'On a long route the papers usually arrive in time, so paper looks good enough. The cost moves elsewhere: couriers, lost originals and the fraud risk of forged paper.';
 }
 function blBuild(first){

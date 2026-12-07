@@ -133,6 +133,10 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
 .player .btn{min-width:92px}
 .player input[type=range]{flex:1 1 200px;min-width:140px}
 .player .clock{font-size:1rem;font-weight:500;min-width:8ch;text-align:right;color:var(--ink)}
+/* Author credit at the foot of every page */
+.credit{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:.75rem;letter-spacing:.02em;color:var(--muted)}
+.credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.credit a:hover{color:var(--ink)}
 
 
 </style>
@@ -140,7 +144,7 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
 <div class="shell" data-module="10">
   <nav class="rail" aria-label="Sections">
     <div class="kicker">Final game · Run the loop</div>
-    <a class="home-link" href="index.html">← All modules</a>
+    <a class="home-link" href="index.html">← All containers</a>
     <ol>
       <li><a class="l" href="#hook"><span class="label">Briefing</span><span class="short">Brief</span></a></li>
       <li><a class="l" href="#play"><span class="label">Play</span><span class="short">Play</span></a></li>
@@ -149,7 +153,7 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
   </nav>
   <main>
     <section class="hero lesson" id="hook">
-      <div class="eyebrow">Container shipping course · Final game</div>
+      <div class="eyebrow">Container Shipping in a Nutshell · Final game</div>
       <h1>Run the Loop</h1>
       <p class="lede" style="max-width:62ch">You take over a weekly Shanghai–Rotterdam service with eleven 15,000 TEU ships. You run it for two years, eight quarters. Each quarter brings news: war, fuel shocks, congestion, a flood of new ships. You choose the route, the speed, how many ships to charter and how much cargo to lock into contracts. Then you sail and live with the result. Your objectives are just below.</p>
     </section>
@@ -188,9 +192,10 @@ table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
       <div class="prose">
         <p>Every week one ship must leave Shanghai. The number of ships you need is the round-trip time divided by seven, so a longer route or a slower speed needs more ships. With too few, you miss sailings: you lose that cargo, your reliability falls and customers drift away. Extra ships cost charter hire but make the schedule more robust.</p>
         <p>Spot rates move with each event. Contract cargo is paid at a rate fixed at the start of each year, so it protects you in a slump and holds you back in a boom. You can change the contract share only in quarters 1 and 5. While the Red Sea is dangerous, every quarter you sail through it there is a one-in-four chance that one of your ships is hit.</p>
-        <p>Fuel follows the cube law (Module 3), carbon is charged under the EU ETS and rated with the CII (Module 9), and the Suez toll, port and handling costs follow the course’s teaching assumptions. The numbers are realistic in size but are not any carrier’s actual costs.</p>
+        <p>Fuel follows the cube law (Container 3), carbon is charged under the EU ETS and rated with the CII (Container 9), and the Suez toll, port and handling costs follow the course’s teaching assumptions. The numbers are realistic in size but are not any carrier’s actual costs.</p>
       </div>
     </section>
+    <p class="credit">Container Shipping in a Nutshell · by Emilio Solanes · <a href="https://github.com/emiliosolanes/container-shipping-in-a-nutshell">GitHub</a></p>
   </main>
 </div>
 
@@ -205,7 +210,7 @@ function isoCheck(s){let sum=0;for(let i=0;i<10;i++){const ch=s[i];sum+=(/[0-9]/
 function initPage(GL){
   const mod=(document.querySelector('[data-module]')||{dataset:{}}).dataset.module||'00';
   $$('[data-cn]').forEach(el=>{const serial=String(mod).padStart(2,'0')+'00'+String(el.dataset.cn).padStart(2,'0');
-    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = module and lesson, boxed check digit.';});
+    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = container and lesson, boxed check digit.';});
   const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','tooltip');document.body.appendChild(pop);
   const G=GL||{};
   const show=b=>{const k=b.dataset.t;pop.innerHTML=`<b>${k}</b>${G[k]||''}`;pop.hidden=false;const r=b.getBoundingClientRect();const w=Math.min(300,innerWidth-32);pop.style.maxWidth=w+'px';
@@ -252,7 +257,7 @@ function voyage(rt,kn,extraPort){
   const oneWay=DIST[rt]+2*(PORTS-2)*300,sea=2*oneWay/(kn*24),port=2*PORTS*CALL_D+extraPort,canal=rt==='suez'?2:0,rtd=sea+port+canal+1;
   const f22=220,seaF=sea*(f22*Math.pow(kn/22,3)+6),portF=(port+canal)*5,fuel=seaF+portF;
   const ets=(seaF+portF)*CO2F*0.5;
-  // CII (Module 9 method), annualised from this voyage pattern
+  // CII (Container 9 method), annualised from this voyage pattern
   const dwt=9.5*SIZE+18000,att=fuel*CO2F*1e6/(dwt*2*oneWay),req=1984*Math.pow(dwt,-0.489)*0.89,r=att/req;
   const grade=r<0.83?0:r<0.94?1:r<1.07?2:r<1.19?3:4;
   return {rtd,need:Math.ceil(rtd/7),fuel,ets,grade,transit:oneWay/(kn*24)+2*(PORTS-1)*CALL_D+canal/2};
