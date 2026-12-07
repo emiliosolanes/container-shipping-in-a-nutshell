@@ -51,3 +51,7 @@ node cards/src/cards.js            # all cards, into cards/src/out
 node cards/src/cards.js 4 5.2      # only card group 4 and card 5.2
 OUT=cards node cards/src/cards.js  # write over the PNGs in cards/
 ```
+
+## License
+
+[MIT](LICENSE), covering everything in this repo: code, text, flashcards and PDFs. Fonts (Geist, Anton, Big Shoulders, JetBrains Mono, via Google Fonts) and GSAP (via cdnjs) are loaded from their CDNs, not bundled here, and stay under their own licenses.
