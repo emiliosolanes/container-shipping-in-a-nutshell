@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stow the Bay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: same course shell as Module 7: lesson rail left, reading column, wide instrument panels. Bay drawings are SVG. */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --sunk:#FAFAFA; --ink:#0A0A0A; --muted:#666666; --line:#EAEAEA;
+  --sea:#0068D6; --sea-soft:#EAF3FF; --crane:#F5A623; --crane-ink:#A35200; --crane-soft:#FFF4E0;
+  --port3:#7D3FD0; --hull:#8F8F8F; --hold:#F5F5F5;
+  --good:#118A3E; --bad:#D93036;
+  --f-display:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A0A0A; --surface:#111111; --sunk:#000000; --ink:#EDEDED; --muted:#A1A1A1; --line:#2E2E2E;
+  --sea:#52A8FF; --sea-soft:#0D2847; --crane:#F5B547; --crane-ink:#F5B547; --crane-soft:#2E2210;
+  --port3:#B78AF5; --hull:#6F6F6F; --hold:#161616;
+  --good:#3FB867; --bad:#FF6166; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A0A0A; --surface:#111111; --sunk:#000000; --ink:#EDEDED; --muted:#A1A1A1; --line:#2E2E2E;
+  --sea:#52A8FF; --sea-soft:#0D2847; --crane:#F5B547; --crane-ink:#F5B547; --crane-soft:#2E2210;
+  --port3:#B78AF5; --hull:#6F6F6F; --hold:#161616;
+  --good:#3FB867; --bad:#FF6166; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.1;text-wrap:balance;margin:0;letter-spacing:-.035em}
+h1{font-size:clamp(2.4rem,5.5vw,3.6rem);font-weight:700;letter-spacing:-.05em}
+h2{font-size:clamp(1.6rem,3.2vw,2.1rem);font-weight:600}
+h3{font-size:1.05rem;font-weight:600;letter-spacing:-.02em}
+p{margin:0}
+a{color:var(--sea)}
+:focus-visible{outline:2px solid var(--crane);outline-offset:2px}
+
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;padding-block:32px 80px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:16px 64px}}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;display:flex;flex-direction:column;gap:18px}
+.rail .kicker{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rail a{display:flex;gap:10px;align-items:baseline;padding:6px 8px;border-radius:4px;text-decoration:none;color:var(--ink);font-size:.92rem;line-height:1.3}
+.rail a:hover{background:var(--sunk)}
+.rail a .short{display:none}
+@media (max-width:900px){
+  .rail{position:static;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .rail ol{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .rail a{font-size:.8rem;padding:4px 8px;border:1px solid var(--line)}
+  .rail a .label{display:none}
+  .rail a .short{display:inline}
+}
+
+main{min-width:0;display:flex;flex-direction:column;gap:72px}
+.prose{max-width:66ch;display:flex;flex-direction:column;gap:16px}
+.lede{font-size:1.15rem;color:var(--muted)}
+.lesson{display:flex;flex-direction:column;gap:24px;scroll-margin-top:24px}
+.tag{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.06em;color:var(--muted)}
+.tag .box{border:1px solid var(--line);border-radius:6px !important;color:var(--ink);padding:2px 8px;border-radius:2px;font-weight:500}
+.tag .box b{background:var(--ink);color:var(--bg);padding:0 4px;margin-left:4px;font-weight:500}
+.hero{display:flex;flex-direction:column;gap:20px;padding-top:8px}
+.hero .eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.02em;color:var(--muted)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgb(0 0 0 / .04);padding:20px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.panel-head .hint{font-size:.82rem;color:var(--muted)}
+.seg{display:inline-flex;align-self:flex-start;max-width:100%;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:.85rem;padding:6px 12px;background:transparent;color:var(--ink);border:0;border-right:1px solid var(--line);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-radius:0}
+.btn{font:inherit;font-size:.88rem;padding:8px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--sea)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:1px solid var(--line);background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:6px;border-radius:8px}
+.card h3{font-size:1.05rem}
+.card p{font-size:.92rem;color:var(--muted)}
+.callout{border:1px solid var(--line);border-radius:8px;background:var(--sunk);padding:14px 16px !important;padding:4px 0 4px 16px;max-width:66ch;display:flex;flex-direction:column;gap:6px}
+.callout strong{font-family:var(--f-display);font-size:1.05rem}
+.fine{font-size:.82rem;color:var(--muted);max-width:72ch}
+.sources{display:flex;flex-direction:column;gap:8px;font-size:.92rem;max-width:72ch}
+
+/* slot explorer */
+.svgwrap{width:100%;overflow-x:auto}
+.svgwrap svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f-mono)}
+.code{display:flex;gap:4px;align-items:stretch;flex-wrap:wrap}
+.code .part{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px;border:1.5px solid var(--line);border-radius:4px;min-width:84px}
+.code .part b{font-family:var(--f-mono);font-size:1.8rem;font-weight:500;line-height:1.1}
+.code .part span{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.code .part.bay{border-color:var(--sea)} .code .part.bay b{color:var(--sea)}
+.code .part.row{border-color:var(--crane)} .code .part.row b{color:var(--crane-ink)}
+.code .part.tier{border-color:var(--port3)} .code .part.tier b{color:var(--port3)}
+.explain-code{font-size:.92rem;color:var(--muted);max-width:66ch}
+.explorer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.explorer{grid-template-columns:minmax(0,1fr)}}
+
+/* puzzle */
+.puzzle{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.puzzle{grid-template-columns:minmax(0,1fr)}}
+.slot{cursor:pointer}
+.slot rect.base{fill:var(--surface);stroke:var(--line);stroke-width:1.2}
+.slot:hover rect.base{stroke:var(--sea)}
+.slot.can rect.base{stroke:var(--sea);stroke-dasharray:4 3;stroke-width:1.6}
+.boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cbox{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:3px;padding:6px 8px 6px 12px;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.cbox::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:2px 0 0 2px;background:var(--pc)}
+.cbox .w{font-family:var(--f-mono);font-size:1rem;font-weight:500}
+.cbox .p{font-size:.74rem;color:var(--muted)}
+.cbox .flags{display:flex;gap:4px;flex-wrap:wrap}
+.flag{font-family:var(--f-mono);font-size:.64rem;padding:0 4px;border-radius:2px;border:1px solid currentColor}
+.flag.rf{color:var(--sea)} .flag.dg{color:var(--bad)}
+.cbox[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--crane)}
+.empty-list{grid-column:1/-1;font-size:.88rem;color:var(--muted);padding:8px 0}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.checks li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:.9rem;padding:6px 0;border-bottom:1px dotted var(--line)}
+.checks .st{font-family:var(--f-mono);font-weight:600}
+.checks .ok .st{color:var(--good)} .checks .bad .st{color:var(--bad)} .checks .wait .st{color:var(--muted)}
+.checks .val{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right;white-space:nowrap}
+.checks small{display:block;color:var(--muted);font-size:.8rem}
+.msg{font-size:.88rem;padding:8px 12px;border-radius:4px;background:var(--sunk);min-height:2.4em}
+.msg.win{background:var(--good);color:var(--bg);font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.meterrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gauge{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted)}
+.gauge strong{font-family:var(--f-mono);font-size:1.2rem;color:var(--ink);font-weight:500}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="shell">
+  <nav class="rail" aria-label="Lessons">
+    <div class="kicker">Module 4 · Stowage planning</div>
+    <a class="home-link" href="index.html" style="display:inline-block;font-size:.8rem;color:var(--muted);text-decoration:none;margin:4px 0 8px">← All modules</a>
+    <ol id="toc">
+      <li><a href="#hook"><span class="label">Fitting 20,000 boxes</span><span class="short">Intro</span></a></li>
+      <li><a href="#l1"><span class="label">Every slot has an address</span><span class="short">1</span></a></li>
+      <li><a href="#l2"><span class="label">What a planner juggles</span><span class="short">2</span></a></li>
+      <li><a href="#l3"><span class="label">Plan bay 18</span><span class="short">3</span></a></li>
+      <li><a href="#l4"><span class="label">From plan to ship</span><span class="short">4</span></a></li>
+      <li><a href="#deeper"><span class="label">Go deeper</span><span class="short">Sources</span></a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section class="hero lesson" id="hook">
+      <div class="eyebrow">Container Shipping in a Nutshell · Module 4</div>
+      <h1>Stow the Bay</h1>
+      <p class="lede" style="max-width:62ch">A large container ship can call at four ports in four days, discharging and loading thousands of boxes at each. Every box needs a slot that lets it come off at the right port without moving others, keeps the ship stable, respects weight and lashing limits, and keeps dangerous cargo apart. This module teaches you to read a stowage plan, then hands you one bay to plan yourself.</p>
+    </section>
+
+    <!-- L1 -->
+    <section class="lesson" id="l1">
+      <div class="tag"><span class="box" data-cn="1"></span><span>Lesson 1 · 8 min</span></div>
+      <h2>Every slot has an address</h2>
+      <div class="prose">
+        <p>On a container ship, every slot has a six-digit address made of three pairs: <strong>bay</strong>, <strong>row</strong> and <strong>tier</strong>. The convention is shared across the industry, so a planner in Hamburg, a crane driver in Shanghai and the ship’s chief officer all mean the same place when they say “180482”.</p>
+        <p><strong>Bays</strong> count from bow to stern. Odd numbers are 20-foot positions; a 40-foot box covers two of them and takes the even number in between, so bays 17 and 19 together make bay 18. <strong>Rows</strong> count outward from the centreline: odd to starboard, even to port, with 00 on the centreline when there is an odd number of rows. <strong>Tiers</strong> count upward in even numbers: 02, 04, 06 in the hold, and from 82 on deck (some ships start at 80).</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Pick a bay, then a slot</h3><span class="hint">Section drawn looking forward, so starboard is on the right</span></div>
+        <div class="seg" role="group" aria-label="Box length" id="lenSeg">
+          <button type="button" data-len="40" aria-pressed="true">40-ft bays</button>
+          <button type="button" data-len="20" aria-pressed="false">20-ft bays</button>
+        </div>
+        <div class="svgwrap" id="profile"></div>
+        <div class="explorer">
+          <div class="svgwrap" id="section"></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="code" id="code"></div>
+            <p class="explain-code" id="codeText"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- L2 -->
+    <section class="lesson" id="l2">
+      <div class="tag"><span class="box" data-cn="2"></span><span>Lesson 2 · 8 min</span></div>
+      <h2>What a planner juggles</h2>
+      <div class="prose">
+        <p>A stowage plan is a compromise between rules that pull in different directions. The ones below are simplified, but each is a real constraint you will meet in the puzzle.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>Discharge order</h3><p>Boxes for the first port go on top. A box stowed over one that leaves earlier has to be lifted off and put back: a <em>restow</em>, which costs crane time and money. Deck boxes sit on hatch covers, so the hold underneath can only be worked once the deck above is cleared.</p></div>
+        <div class="card"><h3>Stability</h3><p>Heavy boxes go low. Weight high up raises the centre of gravity and reduces the ship’s metacentric height (GM), its resistance to rolling over. Too little GM is dangerous; far too much makes the ship roll violently and strains the lashings.</p></div>
+        <div class="card"><h3>Balance</h3><p>Weight must be spread evenly to port and starboard, or the ship lists. Ballast tanks can correct some imbalance, but ballast costs deadweight and fuel.</p></div>
+        <div class="card"><h3>Stack and lashing limits</h3><p>Each deck stack has a maximum weight, set by the hatch cover strength and the lashing system. Heavy boxes on top of light ones on deck put large forces on lashings when the ship rolls.</p></div>
+        <div class="card"><h3>Reefers</h3><p>Refrigerated boxes need electric power, so they can only go in slots with a reefer socket. Sockets are limited and fixed by the ship’s design.</p></div>
+        <div class="card"><h3>Dangerous goods</h3><p>The IMDG Code sets where each class may go and what it must be kept away from. Flammable liquids are often restricted to deck stowage, and oxidisers must be separated from them.</p></div>
+      </div>
+    </section>
+
+    <!-- L3 puzzle -->
+    <section class="lesson" id="l3">
+      <div class="tag"><span class="box" data-cn="3"></span><span>Lesson 3 · 20 min</span></div>
+      <h2>Plan bay 18</h2>
+      <div class="prose">
+        <p>You are the planner for one 40-foot bay on a ship leaving Asia for three European ports, in this order: <strong>Rotterdam</strong>, then <strong>Hamburg</strong>, then <strong>Gdańsk</strong>. A junior colleague has drafted a plan. It looks finished, but it breaks some rules. Fix it, or clear it and plan the bay from scratch.</p>
+        <p>To move a box, tap it in the bay to send it back to the cargo list, then tap it in the list and tap a free slot. A box needs something underneath it, and you can only lift the top box of a stack.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Bay 18 · 18 boxes, 20 slots</h3><span class="hint">Stability and list are scaled as if every bay were loaded like this one</span></div>
+        <div class="puzzle">
+          <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+            <div class="svgwrap" id="bay"></div>
+            <div class="legend">
+              <span><i style="background:var(--sea)"></i>Rotterdam</span>
+              <span><i style="background:var(--crane)"></i>Hamburg</span>
+              <span><i style="background:var(--port3)"></i>Gdańsk</span>
+              <span><i style="border:1.5px solid var(--sea);background:transparent"></i>Reefer socket</span>
+            </div>
+            <div class="msg" id="msg" aria-live="polite"></div>
+            <div class="tools">
+              <button type="button" class="btn" id="draftBtn">Reload the draft</button>
+              <button type="button" class="btn" id="clearBtn">Clear the bay</button>
+              <button type="button" class="btn" id="solveBtn">Show a planner’s solution</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+            <div class="meterrow">
+              <div class="gauge"><span>Metacentric height (GM)</span><strong id="gm">–</strong></div>
+              <div class="gauge"><span>List</span><strong id="list">–</strong></div>
+            </div>
+            <ul class="checks" id="checks"></ul>
+            <div>
+              <div class="fine" style="margin-bottom:8px">Cargo waiting to load</div>
+              <div class="boxes" id="cargo"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>What to notice</strong>
+        <p>The rules fight each other. The Rotterdam boxes want to be on top, but two of them are heavy reefers that need sockets on deck, and the flammable box must stay on deck too. The heavy Gdańsk boxes want to be at the bottom, which suits both discharge order and stability. Real planners solve this for thousands of boxes at once, with software checking every rule.</p>
+      </div>
+    </section>
+
+    <!-- L4 -->
+    <section class="lesson" id="l4">
+      <div class="tag"><span class="box" data-cn="4"></span><span>Lesson 4 · 10 min</span></div>
+      <h2>From plan to ship</h2>
+      <div class="prose">
+        <p>The carrier’s central planners make a rough pre-stow for the whole voyage weeks ahead, reserving areas of the ship for each port and setting aside space for reefers and dangerous goods. Shortly before arrival, the terminal’s planners assign exact slots to the boxes actually in their yard, also planning the crane sequence. The result goes back to the ship and the next port as a <strong>BAPLIE</strong> message, a standard EDI bay plan maintained by the industry group SMDG. The chief officer then checks stability, hull stresses and lashing forces on the ship’s approved loading computer before accepting it.</p>
+        <p>The plan is only as good as the data behind it. A box declared at 12 tonnes that really weighs 25 breaks every calculation above. That is why SOLAS has required a verified gross mass (VGM) for every export box since July 2016.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>Containers lost at sea</h3><p>Stacks collapse when lashing limits are exceeded in heavy weather, often through parametric rolling. MSC Zoe lost about 340 boxes in the North Sea in January 2019, and ONE Apus more than 1,800 in the Pacific in November 2020. Since January 2026, SOLAS requires ships to report every container lost overboard.</p></div>
+        <div class="card"><h3>Fires and misdeclared cargo</h3><p>Dangerous goods that are not declared get stowed wherever space allows, sometimes next to heat or incompatible cargo. Fires such as the one on Maersk Honam in 2018, which killed five crew, have pushed carriers to tighten checks and fine misdeclaration.</p></div>
+        <div class="card"><h3>Carrier: central planner</h3><p>Works weeks ahead in the carrier’s stowage software, often with optimisation built in. Sets the voyage strategy: which bays each port gets, where reefers and dangerous goods go, and how to keep stability, hull stresses and trim in range. Sends stowage instructions to terminals as a MOVINS message.</p></div>
+        <div class="card"><h3>Terminal: vessel planner</h3><p>Works in the terminal operating system (Navis N4 is the most widely used). Assigns real boxes from the yard to slots, often semi-automatically, and builds the crane sequence. Receives load and discharge lists as COPRAR messages and returns the finished bay plan as BAPLIE.</p></div>
+        <div class="card"><h3>Ship: chief officer</h3><p>Runs the final plan through the ship’s class-approved loading computer, which checks stability, bending and torsion, lashing forces and dangerous goods segregation. Can refuse a plan, and often negotiates last-minute changes with the terminal.</p></div>
+        <div class="card"><h3>Speed in port</h3><p>Every restow and every badly sequenced crane move adds minutes. On a ship working 6,000 moves in a call, a few percent of extra moves can cost hours and push the next port’s window.</p></div>
+      </div>
+    </section>
+
+    <section class="lesson" id="deeper">
+      <h2>Go deeper</h2>
+      <ul class="sources">
+        <li><a href="https://www.imo.org/en/OurWork/Safety/Pages/DangerousGoods-default.aspx" target="_blank" rel="noopener">IMO: carriage of dangerous goods and the IMDG Code</a></li>
+        <li><a href="https://www.imo.org/en/OurWork/Safety/Pages/Verification-of-the-gross-mass.aspx" target="_blank" rel="noopener">IMO: verified gross mass of containers (SOLAS)</a></li>
+        <li><a href="https://smdg.org" target="_blank" rel="noopener">SMDG</a>: the user group that maintains BAPLIE and other terminal and stowage EDI standards</li>
+        <li><a href="https://www.worldshipping.org" target="_blank" rel="noopener">World Shipping Council</a>: yearly reports on containers lost at sea and cargo safety</li>
+      </ul>
+      <p class="fine">The bay, weights and limits in the puzzle are simplified teaching values. Real plans use the ship’s approved stability booklet and lashing software. Content written for this course; all drawings are original.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* lesson tags: valid ISO 6346 numbers, module 4 */
+const MAP={};(()=>{let v=10;for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(v%11===0)v++;MAP[c]=v++;}})();
+const checkDigit=s=>{let sum=0;for(let i=0;i<10;i++){const ch=s[i];sum+=(isNaN(ch)?MAP[ch]:+ch)*Math.pow(2,i);}return sum%11%10;};
+$$('[data-cn]').forEach(el=>{const serial='0400'+String(el.dataset.cn).padStart(2,'0');el.innerHTML=`XCSU ${serial}<b>${checkDigit('XCSU'+serial)}</b>`;
+  el.title='Lesson tags are valid ISO 6346 container numbers: owner code, serial, and a boxed check digit.';});
+
+/* ================= Lesson 1: explorer ================= */
+const EX={len:40,bay:18,row:'01',tier:'82'};
+const NB40=12; // forty-foot bays 02..46
+const bays40=[...Array(NB40)].map((_,i)=>String(2+4*i).padStart(2,'0'));
+const ROWS9=['08','06','04','02','00','01','03','05','07'];
+const HOLD_T=['10','08','06','04','02'], DECK_T=['88','86','84','82'];
+function drawProfile(){
+  const W=760,H=150,L=30,R=20; const sea=css('--sea'),line=css('--line'),ink=css('--ink'),muted=css('--muted'),hull=css('--hull'),surface=css('--surface'),crane=css('--crane');
+  const bw=(W-L-R-60)/NB40; // leave room for the bridge
+  const bridgeAfter=8; // bridge sits aft of the 8th 40-ft bay
+  const xOf=i=>L+i*bw+(i>=bridgeAfter?60:0);
+  let s=`<path d="M${L-10} 70 L${W-R} 70 L${W-R-10} 128 L${L+40} 128 Q ${L} 120 ${L-10} 70 Z" fill="none" stroke="${hull}" stroke-width="2"/>`;
+  s+=`<rect x="${xOf(bridgeAfter)-52}" y="18" width="40" height="52" fill="none" stroke="${hull}" stroke-width="2"/><text x="${xOf(bridgeAfter)-32}" y="14" text-anchor="middle" font-size="10" fill="${muted}">bridge</text>`;
+  s+=`<text x="${L+8}" y="104" font-size="10" fill="${muted}">bow</text><text x="${W-R-16}" y="104" text-anchor="end" font-size="10" fill="${muted}">stern</text>`;
+  bays40.forEach((b,i)=>{const x=xOf(i)+2,w=bw-4,n=+b;
+    if(EX.len===40){const on=+EX.bay===n;
+      s+=`<g class="slot" data-bay="${b}" role="button" tabindex="0" aria-label="Bay ${b}"><rect x="${x}" y="34" width="${w}" height="34" fill="${on?sea:surface}" stroke="${on?sea:line}" stroke-width="1.5"/><text x="${x+w/2}" y="56" text-anchor="middle" font-size="12" fill="${on?surface:ink}">${b}</text></g>`;
+    }else{const a=String(n-1).padStart(2,'0'),c=String(n+1).padStart(2,'0');
+      [[a,0],[c,1]].forEach(([bb,k])=>{const on=+EX.bay===+bb;const xx=x+k*w/2;
+        s+=`<g class="slot" data-bay="${bb}" role="button" tabindex="0" aria-label="Bay ${bb}"><rect x="${xx}" y="34" width="${w/2-1}" height="34" fill="${on?crane:surface}" stroke="${on?crane:line}" stroke-width="1.5"/><text x="${xx+w/4}" y="56" text-anchor="middle" font-size="11" fill="${on?css('--ink'):ink}">${bb}</text></g>`;});}
+  });
+  s+=`<text x="${W/2}" y="146" text-anchor="middle" font-size="11" fill="${muted}">${EX.len===40?'A 40-ft bay takes the even number between its two 20-ft halves':'Each 40-ft bay splits into two odd-numbered 20-ft bays'}</text>`;
+  $('#profile').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ship profile with bay numbers" style="min-width:560px">${s}</svg>`;
+  $$('#profile .slot').forEach(g=>{const f=()=>{EX.bay=+g.dataset.bay;drawProfile();drawSection();};g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+}
+function drawSection(){
+  const W=440,H=372,cw=36,ch=26,x0=52;
+  const line=css('--line'),ink=css('--ink'),muted=css('--muted'),hull=css('--hull'),surface=css('--surface'),sea=css('--sea'),hold=css('--hold');
+  let s='';
+  // hull
+  const yHoldTop=200, yKeel=yHoldTop+ch*5+8;
+  s+=`<path d="M${x0-14} ${yHoldTop-14} L${x0-14} ${yKeel-20} Q${x0-14} ${yKeel} ${x0+20} ${yKeel} L${x0+cw*9-20} ${yKeel} Q${x0+cw*9+14} ${yKeel} ${x0+cw*9+14} ${yKeel-20} L${x0+cw*9+14} ${yHoldTop-14}" fill="${hold}" stroke="${hull}" stroke-width="2"/>`;
+  s+=`<rect x="${x0-6}" y="${yHoldTop-12}" width="${cw*9+12}" height="8" fill="${hull}"/>`;
+  s+=`<text x="${x0-20}" y="${yHoldTop+ch*2.5+4}" text-anchor="end" font-size="10" fill="${muted}">HOLD</text>`;
+  s+=`<text x="${x0-20}" y="${yHoldTop-14-ch*2+4}" text-anchor="end" font-size="10" fill="${muted}">DECK</text>`;
+  const slot=(r,t,x,y)=>{const on=EX.row===r&&EX.tier===t;return `<g class="slot" data-r="${r}" data-t="${t}" role="button" tabindex="0" aria-label="Row ${r} tier ${t}"><rect x="${x}" y="${y}" width="${cw-3}" height="${ch-3}" fill="${on?sea:surface}" stroke="${on?sea:line}" stroke-width="1.2"/></g>`;};
+  HOLD_T.forEach((t,ti)=>ROWS9.forEach((r,ri)=>{s+=slot(r,t,x0+ri*cw,yHoldTop+ti*ch);}));
+  DECK_T.forEach((t,ti)=>ROWS9.forEach((r,ri)=>{s+=slot(r,t,x0+ri*cw,yHoldTop-14-ch*(4-ti));}));
+  ROWS9.forEach((r,ri)=>{s+=`<text x="${x0+ri*cw+cw/2-1}" y="${yKeel+16}" text-anchor="middle" font-size="10" fill="${EX.row===r?ink:muted}">${r}</text>`;});
+  HOLD_T.forEach((t,ti)=>{s+=`<text x="${x0+cw*9+20}" y="${yHoldTop+ti*ch+16}" font-size="10" fill="${EX.tier===t?ink:muted}">${t}</text>`;});
+  DECK_T.forEach((t,ti)=>{s+=`<text x="${x0+cw*9+20}" y="${yHoldTop-14-ch*(4-ti)+16}" font-size="10" fill="${EX.tier===t?ink:muted}">${t}</text>`;});
+  s+=`<text x="${x0}" y="${H-2}" font-size="10" fill="${muted}">◂ port</text><text x="${x0+cw*9}" y="${H-2}" text-anchor="end" font-size="10" fill="${muted}">starboard ▸</text>`;
+  $('#section').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bay cross-section">${s}</svg>`;
+  $$('#section .slot').forEach(g=>{const f=()=>{EX.row=g.dataset.r;EX.tier=g.dataset.t;drawSection();};g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+  const b=String(EX.bay).padStart(2,'0');
+  $('#code').innerHTML=`<div class="part bay"><b>${b}</b><span>Bay</span></div><div class="part row"><b>${EX.row}</b><span>Row</span></div><div class="part tier"><b>${EX.tier}</b><span>Tier</span></div>`;
+  const side=EX.row==='00'?'on the centreline':(+EX.row%2?'starboard':'port');
+  const nth=EX.row==='00'?'':` , ${['','first','first','second','second','third','third','fourth','fourth'][+EX.row]} row out from the centre`.replace(' ,',',');
+  const deck=+EX.tier>=80;const lvl=deck?(+EX.tier-80)/2:+EX.tier/2;
+  const ord=['','bottom','second','third','fourth','fifth'][lvl];
+  const bayTxt=(+b%2)?`a 20-ft position`:`a 40-ft position covering 20-ft bays ${String(+b-1).padStart(2,'0')} and ${String(+b+1).padStart(2,'0')}`;
+  $('#codeText').textContent=`Slot ${b}${EX.row}${EX.tier}: bay ${b} is ${bayTxt}. Row ${EX.row} is ${side}${nth}. Tier ${EX.tier} is the ${ord} tier ${deck?'on deck, above the hatch cover':'in the hold'}.`;
+}
+$$('#lenSeg button').forEach(b=>b.addEventListener('click',()=>{EX.len=+b.dataset.len;$$('#lenSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(EX.len===20&&EX.bay%2===0)EX.bay=EX.bay-1; if(EX.len===40&&EX.bay%2===1)EX.bay=EX.bay%4===1?EX.bay+1:EX.bay-1;
+  drawProfile();drawSection();}));
+
+/* ================= Lesson 3: puzzle ================= */
+const PORTS={R:{name:'Rotterdam',n:1,col:'--sea'},H:{name:'Hamburg',n:2,col:'--crane'},G:{name:'Gdańsk',n:3,col:'--port3'}};
+const ROWS=['04','02','01','03'], ROWY={'04':-3.75,'02':-1.25,'01':1.25,'03':3.75};
+const TIERS=['84','82','06','04','02']; // top to bottom
+const TZ={'02':2.6,'04':5.2,'06':7.8,'82':13.8,'84':16.4};
+const ORDER=['02','04','06','82','84']; // vertical order bottom to top
+const isDeck=t=>+t>=80;
+const PLUG=new Set(['8204','8203','8404','8403']); // tier+row with reefer sockets
+const CARGO=[
+ {id:'g1',p:'G',w:28},{id:'g2',p:'G',w:28},{id:'g3',p:'G',w:27},{id:'g4',p:'G',w:27},{id:'g5',p:'G',w:22},{id:'g6',p:'G',w:22},
+ {id:'h1',p:'H',w:24},{id:'h2',p:'H',w:24},{id:'h3',p:'H',w:20},{id:'h4',p:'H',w:20},{id:'h5',p:'H',w:18,dg:'5.1'},{id:'h6',p:'H',w:18},
+ {id:'r1',p:'R',w:24,rf:1},{id:'r2',p:'R',w:24,rf:1},{id:'r3',p:'R',w:14},{id:'r4',p:'R',w:14},{id:'r5',p:'R',w:10,dg:'3'},{id:'r6',p:'R',w:8},
+];
+const BY=Object.fromEntries(CARGO.map(c=>[c.id,c]));
+const SOLUTION={'0204':'g1','0202':'g3','0201':'g4','0203':'g2','0404':'g5','0402':'h1','0401':'h2','0403':'g6','0604':'h3','0602':'h5','0601':'h6','0603':'h4',
+  '8204':'r1','8202':'r3','8201':'r4','8203':'r2','8402':'r5','8401':'r6'};
+// junior draft: reefer r2 off its socket, and a Gdańsk box over a Hamburg box in row 03
+const DRAFT={...SOLUTION,'8203':'r4','8201':'r2','0403':'h4','0603':'g6'};
+let plan={}, sel=null;
+const key=(t,r)=>t+r;
+const below=t=>ORDER[ORDER.indexOf(t)-1], above=t=>ORDER[ORDER.indexOf(t)+1];
+
+function restows(){
+  // a box blocks another if it sits above it in the same stack, or on the hatch cover over it, and leaves later
+  const out=[];const half=r=>(r==='04'||r==='02')?'P':'S';
+  for(const [k,id] of Object.entries(plan)){const t=k.slice(0,2),r=k.slice(2),c=BY[id];
+    for(const [k2,id2] of Object.entries(plan)){if(k2===k)continue;const t2=k2.slice(0,2),r2=k2.slice(2),c2=BY[id2];
+      const higher=ORDER.indexOf(t2)>ORDER.indexOf(t);
+      const blocks=higher&&((r2===r)||(!isDeck(t)&&isDeck(t2)&&half(r2)===half(r)));
+      if(blocks&&PORTS[c2.p].n>PORTS[c.p].n)out.push({blocker:id2,at:c.p,slot:k2});}}
+  const uniq={};out.forEach(o=>uniq[o.blocker+o.at]=o);return Object.values(uniq);
+}
+function stats(){
+  let W=0,Mz=0,My=0;for(const [k,id] of Object.entries(plan)){const c=BY[id];W+=c.w;Mz+=c.w*TZ[k.slice(0,2)];My+=c.w*ROWY[k.slice(2)];}
+  const vcg=W?Mz/W:0;const gm=W?4.6-0.38*vcg:null;const list=My/100;
+  return {W,vcg,gm,list,My};
+}
+function neighbours(k1,k2){const t1=ORDER.indexOf(k1.slice(0,2)),t2=ORDER.indexOf(k2.slice(0,2));const r1=ROWS.indexOf(k1.slice(2)),r2=ROWS.indexOf(k2.slice(2));return Math.abs(t1-t2)<=1&&Math.abs(r1-r2)<=1;}
+function checks(){
+  const loaded=Object.keys(plan).length, all=loaded===CARGO.length;
+  const rs=restows(); const st=stats();
+  const slotOf=id=>Object.keys(plan).find(k=>plan[k]===id);
+  const reef=CARGO.filter(c=>c.rf).map(c=>({c,k:slotOf(c.id)}));
+  const reefBad=reef.filter(o=>o.k&&!PLUG.has(o.k));
+  const dg3=slotOf('r5'),dg5=slotOf('h5');
+  const deckStacks=ROWS.map(r=>({r,w:(plan['82'+r]?BY[plan['82'+r]].w:0)+(plan['84'+r]?BY[plan['84'+r]].w:0),heavyTop:plan['82'+r]&&plan['84'+r]&&BY[plan['84'+r]].w>BY[plan['82'+r]].w}));
+  const stackBad=deckStacks.filter(s=>s.w>45||s.heavyTop);
+  const L=[];
+  L.push({ok:all,wait:!all,t:'All 18 boxes loaded',v:`${loaded}/18`});
+  L.push({ok:rs.length===0,t:'No restows',v:rs.length?`${rs.length} restow${rs.length>1?'s':''}`:'0',d:rs.map(o=>`${BY[o.blocker].w} t ${PORTS[BY[o.blocker].p].name} box in row ${o.slot.slice(2)}, tier ${o.slot.slice(0,2)} must be moved at ${PORTS[o.at].name}`).join('; ')});
+  L.push({ok:st.gm!==null&&st.gm>=1.5&&all,wait:!all,bad:all&&st.gm<1.5,t:'GM at least 1.5 m',v:st.gm===null?'–':st.gm.toFixed(2)+' m'});
+  L.push({ok:all&&Math.abs(st.list)<=1,wait:!all,t:'List within 1°',v:`${Math.abs(st.list).toFixed(2)}° ${st.list>0.005?'stbd':st.list<-0.005?'port':''}`});
+  L.push({ok:reef.every(o=>o.k&&PLUG.has(o.k)),wait:reef.some(o=>!o.k)&&!reefBad.length,t:'Reefers on power sockets',v:`${reef.filter(o=>o.k&&PLUG.has(o.k)).length}/2`});
+  L.push({ok:dg3&&isDeck(dg3.slice(0,2)),wait:!dg3,t:'IMO class 3 (flammable) on deck',v:dg3?(isDeck(dg3.slice(0,2))?'deck':'hold'):'–'});
+  L.push({ok:dg3&&dg5&&!neighbours(dg3,dg5),wait:!(dg3&&dg5),t:'Class 3 and 5.1 not in neighbouring slots',v:dg3&&dg5?(neighbours(dg3,dg5)?'too close':'apart'):'–'});
+  L.push({ok:!stackBad.length,t:'Deck stacks: max 45 t, no heavy over light',v:stackBad.length?stackBad.map(s=>'row '+s.r).join(', '):'ok'});
+  return {L,rs,all,win:L.every(x=>x.ok)};
+}
+function draw(){
+  const cw=64,ch=40,gx=36,W=gx+cw*4+40,yDeck=20,yHatch=yDeck+ch*2+4,yHold=yHatch+16,H=yHold+ch*3+44;
+  const line=css('--line'),ink=css('--ink'),muted=css('--muted'),hull=css('--hull'),surface=css('--surface'),hold=css('--hold'),bad=css('--bad'),sea=css('--sea'),bg=css('--bg');
+  const C=checks();const rsSlots=new Set(C.rs.map(o=>o.slot));
+  let s=`<path d="M${gx-10} ${yHold-6} L${gx-10} ${H-44} Q${gx-10} ${H-30} ${gx+10} ${H-30} L${gx+cw*4-10} ${H-30} Q${gx+cw*4+10} ${H-30} ${gx+cw*4+10} ${H-44} L${gx+cw*4+10} ${yHold-6}" fill="${hold}" stroke="${hull}" stroke-width="2"/>`;
+  s+=`<rect x="${gx-4}" y="${yHatch}" width="${cw*2-6}" height="8" fill="${hull}"/><rect x="${gx+cw*2+2}" y="${yHatch}" width="${cw*2-6}" height="8" fill="${hull}"/>`;
+  const pos=t=>isDeck(t)?yDeck+(t==='84'?0:ch):yHold+(['06','04','02'].indexOf(t))*ch;
+  TIERS.forEach(t=>{ROWS.forEach((r,ri)=>{const k=key(t,r),x=gx+ri*cw,y=pos(t),id=plan[k];
+    const supported=!id&&(t==='02'||t==='82'||plan[key(below(t),r)]);
+    const can=sel&&supported;
+    let inner='';
+    if(id){const c=BY[id],pc=css(PORTS[c.p].col);
+      inner=`<rect x="${x+3}" y="${y+3}" width="${cw-8}" height="${ch-8}" rx="2" fill="${pc}" stroke="${rsSlots.has(k)?bad:pc}" stroke-width="${rsSlots.has(k)?3:1}" ${rsSlots.has(k)?'stroke-dasharray="5 3"':''}/>
+        <text x="${x+cw/2-1}" y="${y+ch/2+1}" text-anchor="middle" font-size="13" font-weight="500" fill="${c.p==='H'?'#14212A':bg}">${c.w}t</text>
+        ${c.rf?`<text x="${x+8}" y="${y+ch-9}" font-size="9" fill="${c.p==='H'?'#14212A':bg}">RF</text>`:''}${c.dg?`<text x="${x+cw-9}" y="${y+ch-9}" text-anchor="end" font-size="9" fill="${c.p==='H'?'#14212A':bg}">◆${c.dg}</text>`:''}`;}
+    s+=`<g class="slot ${can?'can':''}" data-k="${k}" role="button" tabindex="0" aria-label="Slot ${r}${t}${id?': '+BY[id].w+' tonnes for '+PORTS[BY[id].p].name:' empty'}"><rect class="base" x="${x}" y="${y}" width="${cw-2}" height="${ch-2}" rx="2" ${PLUG.has(k)?`style="stroke:${sea};stroke-width:2"`:''}/>${inner}</g>`;
+  });});
+  ROWS.forEach((r,ri)=>s+=`<text x="${gx+ri*cw+cw/2-1}" y="${H-12}" text-anchor="middle" font-size="11" fill="${muted}">${r}</text>`);
+  TIERS.forEach(t=>s+=`<text x="${gx-14}" y="${pos(t)+ch/2+3}" text-anchor="end" font-size="11" fill="${muted}">${t}</text>`);
+  s+=`<text x="${gx}" y="${H}" font-size="10" fill="${muted}">◂ port</text><text x="${gx+cw*4}" y="${H}" text-anchor="end" font-size="10" fill="${muted}">starboard ▸</text>`;
+  $('#bay').innerHTML=`<svg viewBox="0 0 ${W} ${H+4}" role="img" aria-label="Bay 18 cross-section" style="max-width:420px;margin:0 auto">${s}</svg>`;
+  $$('#bay .slot').forEach(g=>{const f=()=>clickSlot(g.dataset.k);g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+  // cargo list
+  const placed=new Set(Object.values(plan));const rest=CARGO.filter(c=>!placed.has(c.id));
+  $('#cargo').innerHTML=rest.length?rest.map(c=>`<button type="button" class="cbox" data-id="${c.id}" aria-pressed="${sel===c.id}" style="--pc:var(${PORTS[c.p].col})"><span class="w">${c.w} t</span><span class="p">${PORTS[c.p].name}</span><span class="flags">${c.rf?'<span class="flag rf">REEFER</span>':''}${c.dg?`<span class="flag dg">IMO ${c.dg}</span>`:''}</span></button>`).join(''):'<div class="empty-list">Everything is on board.</div>';
+  $$('#cargo .cbox').forEach(b=>b.addEventListener('click',()=>{sel=sel===b.dataset.id?null:b.dataset.id;say(sel?`Selected the ${BY[sel].w} t box for ${PORTS[BY[sel].p].name}. Tap a slot with a dashed outline.`:'');draw();}));
+  // checks
+  $('#checks').innerHTML=C.L.map(x=>{const cls=x.ok?'ok':(x.wait?'wait':'bad');return `<li class="${cls}"><span class="st">${x.ok?'✓':x.wait?'·':'✗'}</span><span>${x.t}${x.d&&!x.ok?`<small>${x.d}</small>`:''}</span><span class="val">${x.v}</span></li>`;}).join('');
+  const st=stats();$('#gm').textContent=st.gm===null?'–':st.gm.toFixed(2)+' m';$('#gm').style.color=st.gm!==null&&C.all?(st.gm>=1.5?'var(--good)':'var(--bad)'):'var(--ink)';
+  $('#list').textContent=`${Math.abs(st.list).toFixed(2)}°${st.list>0.005?' to starboard':st.list<-0.005?' to port':''}`;
+  if(C.win){const m=$('#msg');m.className='msg win';m.textContent='Plan accepted. No restows, stable, upright, and every special box in a legal slot. Bay 18 is ready to load.';}
+  else $('#msg').className='msg';
+}
+function say(t){if(!$('#msg').classList.contains('win'))$('#msg').textContent=t;}
+function clickSlot(k){
+  const t=k.slice(0,2),r=k.slice(2);
+  if(plan[k]){const up=above(t);if(up&&plan[key(up,r)]){$('#msg').className='msg';$('#msg').textContent='Lift the box on top first. Only the top of a stack can come off.';return;}
+    const id=plan[k];delete plan[k];sel=id;$('#msg').className='msg';$('#msg').textContent=`Took off the ${BY[id].w} t box for ${PORTS[BY[id].p].name}. It is selected; tap a free slot to place it.`;draw();return;}
+  if(!sel){$('#msg').className='msg';$('#msg').textContent='Pick a box from the cargo list first.';return;}
+  if(!(t==='02'||t==='82'||plan[key(below(t),r)])){$('#msg').className='msg';$('#msg').textContent='That slot has nothing underneath it. Fill the stack from the bottom.';return;}
+  plan[k]=sel;sel=null;$('#msg').className='msg';$('#msg').textContent='';draw();
+}
+$('#draftBtn').addEventListener('click',()=>{plan={...DRAFT};sel=null;$('#msg').className='msg';$('#msg').textContent='The draft is back. Two rules are broken: check the list on the right.';draw();});
+$('#clearBtn').addEventListener('click',()=>{plan={};sel=null;$('#msg').className='msg';$('#msg').textContent='Empty bay. Start with the heavy Gdańsk boxes at the bottom.';draw();});
+$('#solveBtn').addEventListener('click',()=>{plan={...SOLUTION};sel=null;draw();});
+
+plan={...DRAFT};
+drawProfile();drawSection();draw();
+$('#msg').textContent='This is your colleague’s draft. Two rules are broken: check the list on the right.';
+const redraw=()=>{drawProfile();drawSection();draw();};
+const mq=window.matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',redraw);
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>

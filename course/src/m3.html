@@ -1,0 +1,94 @@
+<title>The Ship</title>
+<div class="shell" data-module="03">
+  <nav class="rail" aria-label="Lessons">
+    <div class="kicker">Module 3 · The ship</div>
+    <a class="home-link" href="index.html">← All modules</a>
+    <ol>
+      <li><a class="l" href="#hook"><span class="label">Will it fit?</span><span class="short">Intro</span></a></li>
+      <li><a class="l" href="#l1"><span class="label">Inside the hull</span><span class="short">1</span></a></li>
+      <li><a class="l" href="#l2"><span class="label">Speed is a fuel decision</span><span class="short">2</span></a></li>
+      <li><a class="l" href="#l3"><span class="label">Own it or charter it</span><span class="short">3</span></a></li>
+      <li><a class="l" href="#deeper"><span class="label">Go deeper</span><span class="short">Sources</span></a></li>
+    </ol>
+  </nav>
+  <main>
+    <section class="hero lesson" id="hook">
+      <div class="eyebrow">Container shipping course · Module 3</div>
+      <h1>The Ship</h1>
+      <p class="lede" style="max-width:62ch">A bigger ship carries each box more cheaply, but it has to fit through locks, along channels and under cranes. Every generation of container ship has been shaped by one of those limits. Drag the size and see which doors close.</p>
+      <div class="panel">
+        <div class="panel-head"><h3>Size against the limits</h3><span class="hint">Typical dimensions for each size · rounded</span></div>
+        <div class="controls"><div class="ctl"><label for="teu">Ship size <output id="o-teu"></output></label><input type="range" id="teu" min="1000" max="24000" step="250" value="14000"></div></div>
+        <div class="svgwrap" id="sizeSvg"></div>
+        <div class="readout" id="sizeOut"></div>
+        <div class="svgwrap" id="fitTable"></div>
+        <p class="status" id="sizeNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l1">
+      <div class="tag"><span class="box" data-cn="1"></span><span>Lesson 1 · 8 min</span></div>
+      <h2>Inside the hull</h2>
+      <div class="prose"><p>A container ship is basically a floating rack: an open box-shaped hull divided into holds, with a steel frame of vertical guides that keeps each stack in place. Almost everything else on board serves one of two jobs: moving the ship, or keeping it stable as the cargo changes at every port. Tap a part.</p></div>
+      <div class="panel">
+        <div class="svgwrap" id="anat"></div>
+        <p class="status" id="anatNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l2">
+      <div class="tag"><span class="box" data-cn="2"></span><span>Lesson 2 · 10 min</span></div>
+      <h2>Speed is a fuel decision</h2>
+      <div class="prose">
+        <p>The power needed to push a hull through water rises roughly with the cube of speed. Going from 20 to 16 knots cuts fuel per day almost in half. The voyage takes longer, so fuel per trip falls less, roughly with the square of speed, but the saving is still large.</p>
+        <p>After fuel prices spiked and demand collapsed in 2008–09, lines slowed down across the board, a practice called <button class="term" data-t="slow steaming">slow steaming</button>. To keep a weekly departure, they added ships to each loop, which conveniently used up surplus vessels. Most services have stayed slow since, and carbon rules now push in the same direction.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>One Asia–Europe voyage, 11,000 nm</h3><span class="hint">Cube-law model for a ~15,000 TEU ship</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="spd">Speed <output id="o-spd"></output></label><input type="range" id="spd" min="12" max="23" step="0.5" value="16"></div>
+          <div class="ctl"><label for="fp">Fuel price per tonne <output id="o-fp"></output></label><input type="range" id="fp" min="300" max="1200" step="10" value="600"></div>
+        </div>
+        <div class="readout" id="spdOut"></div>
+        <div class="chart" id="spdChart"></div>
+        <p class="status" id="spdNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l3">
+      <div class="tag"><span class="box" data-cn="3"></span><span>Lesson 3 · 8 min</span></div>
+      <h2>Own it or charter it</h2>
+      <div class="prose">
+        <p>Carriers do not own all the ships they run. Roughly half of the world’s container capacity belongs to independent owners, often called tonnage providers, who rent ships to lines on <button class="term" data-t="time charter">time charter</button>. The owner supplies the crewed, maintained ship. The line pays a daily hire and covers fuel, port costs and canal tolls.</p>
+        <p>Owning is cheaper over a ship’s life when charter markets are high, but it locks in capital for 20 years or more. Chartering costs more at the peak, yet lets a line hand ships back when trade drops. Compare the two for one ship.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Daily cost of one ship</h3><span class="hint">Simple annuity model, before tax</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="price">Newbuilding price <output id="o-price"></output></label><input type="range" id="price" min="20" max="260" step="5" value="120"></div>
+          <div class="ctl"><label for="rate">Interest rate <output id="o-rate"></output></label><input type="range" id="rate" min="2" max="12" step="0.5" value="6"></div>
+          <div class="ctl"><label for="opex">Running costs: crew, repairs, insurance, per day <output id="o-opex"></output></label><input type="range" id="opex" min="5000" max="20000" step="500" value="10000"></div>
+          <div class="ctl"><label for="hire">Time-charter rate per day <output id="o-hire"></output></label><input type="range" id="hire" min="10000" max="150000" step="1000" value="50000"></div>
+        </div>
+        <div class="readout" id="ownOut"></div>
+        <div class="svgwrap" id="ownBar"></div>
+        <p class="status" id="ownNote"></p>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>Time charter</h3><p>The line hires a crewed ship for months or years and decides where it goes. This is the normal way lines add or shed capacity.</p></div>
+        <div class="card"><h3>Bareboat charter</h3><p>The line hires only the hull and provides its own crew and maintenance. It works like a long lease and is often used for financing.</p></div>
+        <div class="card"><h3>Slot charter</h3><p>A line buys space on another line’s ship rather than the whole ship. This is how partners in a vessel-sharing agreement fill each other’s ships (Module 8).</p></div>
+      </div>
+    </section>
+
+    <section class="lesson" id="deeper">
+      <h2>Go deeper</h2>
+      <ul class="sources">
+        <li><a href="https://pancanal.com" target="_blank" rel="noopener">Panama Canal Authority</a>: maximum vessel dimensions for the Panamax and Neopanamax locks.</li>
+        <li><a href="https://www.imo.org" target="_blank" rel="noopener">IMO</a>: ship design and safety rules (SOLAS) and energy-efficiency rules (EEXI, CII).</li>
+        <li><a href="https://unctad.org/topic/transport-and-trade-logistics/review-of-maritime-transport" target="_blank" rel="noopener">UNCTAD Review of Maritime Transport</a>: fleet ownership, flags, orderbook and charter markets.</li>
+      </ul>
+      <p class="fine">Content written for this course. Ship dimensions are typical values for each size class, not those of a specific ship. Cost figures are model inputs, not market quotes.</p>
+    </section>
+  </main>
+</div>

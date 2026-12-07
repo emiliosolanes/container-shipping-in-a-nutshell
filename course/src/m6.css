@@ -1,0 +1,5 @@
+#berthSvg .h{fill:var(--hull)} #berthSvg .h.w{fill:var(--crane)}
+#berthSvg .dk{fill:var(--sea)} #berthSvg .bar{fill:var(--good)}
+#berthSvg .q-land{fill:var(--land)} #berthSvg .q-water{fill:var(--water)}
+#berthSvg .q-ink{fill:var(--ink)} #berthSvg .q-muted{fill:var(--muted)} #berthSvg .q-bad{fill:var(--bad)}
+#berthSvg .q-tick{stroke:var(--muted)} #berthSvg .q-slot{fill:none;stroke:var(--line);stroke-dasharray:3 3}

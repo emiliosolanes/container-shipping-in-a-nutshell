@@ -1,0 +1,109 @@
+<title>The Box</title>
+<div class="shell" data-module="05">
+  <nav class="rail" aria-label="Lessons">
+    <div class="kicker">Module 5 · The box</div>
+    <a class="home-link" href="index.html">← All modules</a>
+    <ol>
+      <li><a class="l" href="#hook"><span class="label">Read a box</span><span class="short">Intro</span></a></li>
+      <li><a class="l" href="#l1"><span class="label">Weight or volume first</span><span class="short">1</span></a></li>
+      <li><a class="l" href="#l2"><span class="label">Weigh it before it sails</span><span class="short">2</span></a></li>
+      <li><a class="l" href="#l3"><span class="label">Pack it so it stays put</span><span class="short">3</span></a></li>
+      <li><a class="l" href="#deeper"><span class="label">Go deeper</span><span class="short">Sources</span></a></li>
+    </ol>
+  </nav>
+  <main>
+    <section class="hero lesson" id="hook">
+      <div class="eyebrow">Container shipping course · Module 5</div>
+      <h1>The Box</h1>
+      <p class="lede" style="max-width:62ch">Every container carries an identity card on its doors. The markings tell a crane driver, a customs officer or a computer what the box is, who owns it and how much it may weigh. Tap a marking, or type in a container number to check it.</p>
+      <div class="panel">
+        <div class="panel-head"><h3>The door end of a 40-foot high cube</h3><span class="hint">Markings follow ISO 6346 · example box</span></div>
+        <div class="two">
+          <div class="svgwrap" id="door"></div>
+          <div>
+            <p class="status" id="markNote" style="margin-top:0"></p>
+            <div class="ctl" style="margin-top:16px"><label for="cn">Check a container number</label><input type="text" id="cn" value="MSKU 907032 3" maxlength="16" autocomplete="off" spellcheck="false"></div>
+            <div class="readout" id="cnOut" style="margin-top:12px"></div>
+            <div class="svgwrap" id="cnSteps" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lesson" id="l1">
+      <div class="tag"><span class="box" data-cn="1"></span><span>Lesson 1 · 10 min</span></div>
+      <h2>Weight or volume first</h2>
+      <div class="prose">
+        <p>A box can fill up in two ways. Dense cargo such as tiles, metal or paper reaches the weight limit long before the box is full; shippers say it <em>weighs out</em>. Light cargo such as furniture, garments or plastic toys fills the space first and <em>cubes out</em>. This is why heavy cargo usually goes in 20-foot boxes and light cargo in 40-foot high cubes.</p>
+        <p>Pick a cargo or set the density yourself, then compare the box types.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>How much fits</h3><span class="hint">Typical inside dimensions and ratings · individual boxes vary</span></div>
+        <div class="seg" role="group" aria-label="Cargo" id="cargoSeg"></div>
+        <div class="controls">
+          <div class="ctl"><label for="dens">Cargo density as packed, kg per m³ <output id="o-dens"></output></label><input type="range" id="dens" min="50" max="2500" step="10" value="300"></div>
+          <div class="ctl"><label for="eff">Usable share of the inside volume <output id="o-eff"></output></label><input type="range" id="eff" min="60" max="95" value="85"></div>
+          <div class="ctl"><label for="road">Weight limit on the road leg <output id="o-road"></output></label><input type="range" id="road" min="15" max="30" step="0.5" value="30"></div>
+        </div>
+        <div class="svgwrap" id="fitBars"></div>
+        <p class="status" id="fitNote"></p>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>Reefers</h3><p>Insulated walls make the inside smaller, and a built-in refrigeration unit runs on ship or terminal power. They carry fruit, meat, fish and medicines at set temperatures.</p></div>
+        <div class="card"><h3>Open top and flat rack</h3><p>For cargo too tall or too wide for a closed box, such as machinery or vehicles. They take more space on the ship and usually cost more to ship.</p></div>
+        <div class="card"><h3>Tanks</h3><p>A steel tank inside a 20-foot frame, for liquids such as chemicals, food oils or spirits. It can still be handled like any other box.</p></div>
+      </div>
+    </section>
+
+    <section class="lesson" id="l2">
+      <div class="tag"><span class="box" data-cn="2"></span><span>Lesson 2 · 8 min</span></div>
+      <h2>Weigh it before it sails</h2>
+      <div class="prose">
+        <p>Ships are planned using the weight declared for each box. If boxes are heavier than declared, stacks can collapse, lashings fail and stability calculations go wrong. Investigations after several accidents found many boxes much heavier than their paperwork said.</p>
+        <p>Since 1 July 2016, the <button class="term" data-t="SOLAS">SOLAS</button> convention has required a <button class="term" data-t="VGM">verified gross mass</button> for every packed export container before it is loaded. The shipper is responsible and has two options: weigh the packed box (method 1), or weigh everything that goes in and add the box’s tare weight (method 2). Try method 2.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Method 2: add it all up</h3><span class="hint">Example shipment of packaged goods</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="ctn">Cartons <output id="o-ctn"></output></label><input type="range" id="ctn" min="0" max="1200" step="10" value="720"></div>
+          <div class="ctl"><label for="ckg">Weight per carton, kg <output id="o-ckg"></output></label><input type="range" id="ckg" min="2" max="40" step="0.5" value="18.5"></div>
+          <div class="ctl"><label for="pal">Pallets (about 22 kg each) <output id="o-pal"></output></label><input type="range" id="pal" min="0" max="24" value="20"></div>
+          <div class="ctl"><label for="dun">Dunnage, straps and airbags, kg <output id="o-dun"></output></label><input type="range" id="dun" min="0" max="400" step="10" value="120"></div>
+          <div class="ctl"><label for="decl">Weight the booking said, tonnes <output id="o-decl"></output></label><input type="range" id="decl" min="5" max="30" step="0.1" value="14"></div>
+          <div class="ctl"><label for="tol">Tolerance the authority applies <output id="o-tol"></output></label><input type="range" id="tol" min="2" max="10" step="0.5" value="5"></div>
+        </div>
+        <div class="readout" id="vgmOut"></div>
+        <div class="svgwrap" id="vgmBar"></div>
+        <p class="status" id="vgmNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l3">
+      <div class="tag"><span class="box" data-cn="3"></span><span>Lesson 3 · 8 min</span></div>
+      <h2>Pack it so it stays put</h2>
+      <div class="prose">
+        <p>A box at sea rolls, pitches and drops. Cargo that is not braced shifts, crushes itself or bursts through the walls. On the road, a box with its weight all at one end can overload an axle or tip a trailer. The IMO/ILO/UNECE Code of Practice for Packing of Cargo Transport Units (the <button class="term" data-t="CTU Code">CTU Code</button>) sets out how to do it.</p>
+        <p>One common rule of thumb from packing guides: keep the centre of gravity near the middle of the box, with no more than about 60% of the cargo weight in either half. Tap the floor sections of this 40-foot box to load them.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Load a 40-foot floor</h3><span class="hint">Tap a section: 0 → 1 → 2 → 4 → 6 t</span></div>
+        <div class="tools"><button type="button" class="btn" id="pk-even">Spread evenly</button><button type="button" class="btn" id="pk-door">Heavy at the door</button><button type="button" class="btn" id="pk-clear">Empty</button></div>
+        <div class="svgwrap" id="floor"></div>
+        <div class="readout" id="floorOut"></div>
+        <p class="status" id="floorNote"></p>
+      </div>
+      <div class="callout"><strong>Fill the gaps</strong><p>Weight distribution is only half the job. Gaps between cargo and walls let loads gather speed before they hit something. Packers fill them with dunnage, airbags or timber bracing, and lash heavy items to the box’s lashing points.</p></div>
+    </section>
+
+    <section class="lesson" id="deeper">
+      <h2>Go deeper</h2>
+      <ul class="sources">
+        <li><a href="https://www.bic-code.org" target="_blank" rel="noopener">BIC</a>: the register of owner codes, with a public lookup and a check-digit calculator.</li>
+        <li><a href="https://www.iso.org/standard/83558.html" target="_blank" rel="noopener">ISO 6346</a>: coding, identification and marking of freight containers.</li>
+        <li><a href="https://www.imo.org/en/OurWork/Safety/Pages/Verification-of-the-gross-mass.aspx" target="_blank" rel="noopener">IMO: verified gross mass</a>, with the SOLAS guidelines (MSC.1/Circ.1475).</li>
+        <li><a href="https://unece.org/transport/intermodal-transport/ctu-code" target="_blank" rel="noopener">UNECE: CTU Code</a>: the full packing code and its informative annexes.</li>
+      </ul>
+      <p class="fine">Content written for this course. The example door markings use the course’s own XCSU code. Dimensions and weights are typical values; always use the figures on the actual box’s data plate.</p>
+    </section>
+  </main>
+</div>

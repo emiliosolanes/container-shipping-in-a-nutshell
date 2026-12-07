@@ -1,0 +1,13 @@
+#blScene svg text,#blSvg svg text{font-family:var(--f-body)}
+.s-ink{fill:var(--ink)} .s-muted{fill:var(--muted)} .s-sea{fill:var(--sea)} .s-crane{fill:var(--crane)} .s-p3{fill:var(--port3)}
+.s-good{fill:var(--good)} .s-bad{fill:var(--bad)} .s-surface{fill:var(--surface)} .s-water{fill:var(--water)} .s-land{fill:var(--land)}
+.st-line{stroke:var(--line)} .st-muted{stroke:var(--muted)} .st-bad{stroke:var(--bad)}
+.node{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.ring{fill:none;stroke-width:3;stroke-linecap:round}
+.ring.paper{stroke:var(--crane)} .ring.ebl{stroke:var(--port3)}
+.qbox rect{fill:var(--line)}
+.qbox.wait rect{fill:var(--crane)} .qbox.done rect{fill:var(--good)}
+.qbox .cnt{font-family:var(--f-mono);font-size:12px;font-weight:600}
+.qbox.wait .cnt{fill:var(--crane-ink)} .qbox.done .cnt{fill:var(--good)}
+.cap{font-size:12px;fill:var(--muted)}
+.lane-lbl{font-size:12px;font-weight:600;fill:var(--ink)}

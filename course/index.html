@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Container Shipping in a Nutshell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Course shell: lesson rail left, reading column, wide instrument panels. Geist, neutral greys, one blue accent. */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --sunk:#FAFAFA; --ink:#0A0A0A; --muted:#666666; --line:#EAEAEA;
+  --sea:#0068D6; --sea-soft:#EAF3FF; --crane:#F5A623; --crane-ink:#A35200; --crane-soft:#FFF4E0;
+  --port3:#7D3FD0; --hull:#8F8F8F; --hold:#F5F5F5; --land:#F0F0F0; --water:#F4F8FD;
+  --good:#118A3E; --bad:#D93036;
+  --f-display:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A0A0A; --surface:#111111; --sunk:#000000; --ink:#EDEDED; --muted:#A1A1A1; --line:#2E2E2E;
+  --sea:#52A8FF; --sea-soft:#0D2847; --crane:#F5B547; --crane-ink:#F5B547; --crane-soft:#2E2210;
+  --port3:#B78AF5; --hull:#6F6F6F; --hold:#161616; --land:#1C1C1C; --water:#0B1220;
+  --good:#3FB867; --bad:#FF6166; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A0A0A; --surface:#111111; --sunk:#000000; --ink:#EDEDED; --muted:#A1A1A1; --line:#2E2E2E;
+  --sea:#52A8FF; --sea-soft:#0D2847; --crane:#F5B547; --crane-ink:#F5B547; --crane-soft:#2E2210;
+  --port3:#B78AF5; --hull:#6F6F6F; --hold:#161616; --land:#1C1C1C; --water:#0B1220;
+  --good:#3FB867; --bad:#FF6166; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.1;text-wrap:balance;margin:0;letter-spacing:-.035em}
+h1{font-size:clamp(2.4rem,5.5vw,3.6rem);font-weight:700;letter-spacing:-.05em}
+h2{font-size:clamp(1.6rem,3.2vw,2.1rem);font-weight:600}
+h3{font-size:1.05rem;font-weight:600;letter-spacing:-.02em}
+p{margin:0}
+a{color:var(--sea)}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.mono{font-family:var(--f-mono)} .num{font-variant-numeric:tabular-nums}
+
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;padding-block:32px 80px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:16px 64px}}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;display:flex;flex-direction:column;gap:18px}
+.rail .kicker{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rail .home{font-size:.82rem;color:var(--muted);text-decoration:none}
+.rail .home:hover{color:var(--ink)}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rail a.l{display:flex;gap:10px;align-items:baseline;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:.9rem;line-height:1.3}
+.rail a.l:hover{background:var(--sunk)}
+.rail a .short{display:none}
+@media (max-width:900px){
+  .rail{position:static;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .rail ol{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .rail a.l{font-size:.8rem;padding:4px 8px;border:1px solid var(--line)}
+  .rail a .label{display:none}
+  .rail a .short{display:inline}
+}
+
+main{min-width:0;display:flex;flex-direction:column;gap:72px}
+.prose{max-width:66ch;display:flex;flex-direction:column;gap:16px}
+.lede{font-size:1.12rem;color:var(--muted)}
+.lesson{display:flex;flex-direction:column;gap:24px;scroll-margin-top:24px}
+.tag{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.04em;color:var(--muted)}
+.tag .box{border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:2px 8px;font-weight:500}
+.tag .box b{background:var(--ink);color:var(--bg);padding:0 4px;margin-left:4px;font-weight:500;border-radius:2px}
+.hero{display:flex;flex-direction:column;gap:20px;padding-top:8px}
+.hero .eyebrow{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgb(0 0 0 / .04);padding:20px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.panel-head .hint{font-size:.82rem;color:var(--muted)}
+.seg{display:inline-flex;align-self:flex-start;max-width:100%;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:.85rem;padding:6px 12px;background:transparent;color:var(--ink);border:0;border-right:1px solid var(--line);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn{font:inherit;font-size:.88rem;padding:8px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 24px}
+.ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sea)}
+input[type=text],select{font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);min-width:0;width:100%}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.readout div{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.readout span{font-size:.74rem;color:var(--muted)}
+.readout strong{font-family:var(--f-mono);font-weight:500;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.readout strong.big{color:var(--sea)}
+.readout strong.txt{font-family:var(--f-body);font-size:.98rem;font-weight:600;line-height:1.35}
+.status{font-size:.88rem;padding:10px 12px;border-radius:8px;background:var(--sunk);border:1px solid var(--line)}
+.status.warn{background:var(--crane-soft)}
+.status.bad{color:var(--bad)}
+.status.good{color:var(--good)}
+
+.svgwrap,.chart{width:100%;overflow-x:auto}
+.svgwrap svg,.chart svg{display:block;width:100%;height:auto}
+.chart svg{min-width:520px}
+svg text{font-family:var(--f-mono)}
+.chart text{font-size:11px;fill:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:1px solid var(--line);background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:6px;border-radius:8px}
+.card h3{font-size:1.02rem}
+.card p{font-size:.9rem;color:var(--muted)}
+.callout{border:1px solid var(--line);border-radius:8px;background:var(--sunk);padding:14px 16px;max-width:66ch;display:flex;flex-direction:column;gap:6px}
+.callout strong{font-family:var(--f-display);font-size:1.02rem;font-weight:600}
+.fine{font-size:.82rem;color:var(--muted);max-width:72ch}
+.sources{display:flex;flex-direction:column;gap:8px;font-size:.92rem;max-width:72ch;padding-left:18px;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+table.t{border-collapse:collapse;width:100%;font-size:.88rem}
+table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-weight:500;color:var(--muted);font-size:.78rem}
+table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.term{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:1px dotted var(--sea);cursor:help}
+#pop{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--bg);font-size:.86rem;line-height:1.45;padding:10px 12px;border-radius:8px;box-shadow:0 6px 24px rgb(0 0 0 / .18)}
+#pop b{display:block;font-family:var(--f-mono);font-weight:500;font-size:.76rem;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.rail .home-link{display:inline-block;font-size:.8rem;color:var(--muted);text-decoration:none;margin:4px 0 8px}
+.rail .home-link:hover{color:var(--ink)}
+.player{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.player .btn{min-width:92px}
+.player input[type=range]{flex:1 1 200px;min-width:140px}
+.player .clock{font-size:1rem;font-weight:500;min-width:8ch;text-align:right;color:var(--ink)}
+
+.home{max-width:1120px;margin:0 auto;padding:56px 24px 64px}
+@media (max-width:600px){.home{padding:32px 16px 48px}}
+.home .hero{padding-bottom:28px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.home h1{font-size:clamp(2rem,5vw,3.2rem);margin:10px 0 14px}
+.part{margin:0 0 32px}
+.part > h2{font-size:.78rem;font-family:var(--f-mono);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+@media (max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+a.mod{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+a.mod:hover{border-color:var(--ink)}
+a.mod:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+a.mod h3{font-size:1.15rem;margin:0}
+a.mod p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.5}
+a.mod .tag{font-size:.74rem}
+a.mod ul{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+a.mod li{font-size:.74rem;padding:2px 8px;border-radius:999px;background:var(--hold);color:var(--ink)}
+a.mod.cap{border-color:var(--sea)}
+.path{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.path a{font-family:var(--f-mono);font-size:.78rem;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none}
+.path a:hover{border-color:var(--ink)}
+.home main{gap:28px}
+
+</style>
+
+<div class="home" data-module="00">
+  <header class="hero">
+    <div class="eyebrow">Container Shipping in a Nutshell · 9 modules and a final game</div>
+    <h1>How the box moves the world</h1>
+    <p class="lede" style="max-width:64ch">An interactive course on container shipping, from the steel box itself to the economics of a weekly Asia–Europe loop. Each module is a short read built around models you can change: route finders, stowage puzzles, queue and cost calculators, and a final game. There are no quizzes. The way to learn it is to move the sliders until the result surprises you.</p>
+    <div class="path" id="path"></div>
+  </header>
+  <main id="mods"></main>
+  <footer class="fine">Written for internal use from public sources (UNCTAD, IMO, ISO, BIC, ICC, UNCITRAL, DCSA, EU, FMC and carrier and canal publications). Volatile figures are dated on each page. Each module opens in a new tab.</footer>
+</div>
+
+<script>
+/* shared helpers: $, css(), number format, ISO 6346 lesson tags, glossary popovers, theme redraw */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const usd=n=>(n<0?'−$':'$')+fmt(Math.abs(Math.round(n)));
+const ISO_MAP={};(()=>{let v=10;for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(v%11===0)v++;ISO_MAP[c]=v++;}})();
+function isoCheck(s){let sum=0;for(let i=0;i<10;i++){const ch=s[i];sum+=(/[0-9]/.test(ch)?+ch:ISO_MAP[ch])*Math.pow(2,i);}return sum%11%10;}
+function initPage(GL){
+  const mod=(document.querySelector('[data-module]')||{dataset:{}}).dataset.module||'00';
+  $$('[data-cn]').forEach(el=>{const serial=String(mod).padStart(2,'0')+'00'+String(el.dataset.cn).padStart(2,'0');
+    el.innerHTML=`XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;el.title='Written like a real container number (ISO 6346): owner code XCSU, serial = module and lesson, boxed check digit.';});
+  const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','tooltip');document.body.appendChild(pop);
+  const G=GL||{};
+  const show=b=>{const k=b.dataset.t;pop.innerHTML=`<b>${k}</b>${G[k]||''}`;pop.hidden=false;const r=b.getBoundingClientRect();const w=Math.min(300,innerWidth-32);pop.style.maxWidth=w+'px';
+    let left=r.left+scrollX;left=Math.max(16,Math.min(left,scrollX+innerWidth-w-16));pop.style.left=left+'px';pop.style.top=(r.bottom+scrollY+8)+'px';};
+  $$('.term').forEach(b=>{b.addEventListener('mouseenter',()=>show(b));b.addEventListener('mouseleave',()=>pop.hidden=true);b.addEventListener('focus',()=>show(b));b.addEventListener('blur',()=>pop.hidden=true);b.addEventListener('click',e=>{e.stopPropagation();show(b);});});
+  document.addEventListener('click',e=>{if(!e.target.closest('.term'))pop.hidden=true;});
+}
+const REDRAW=[];
+function onTheme(f){REDRAW.push(f);}
+(function(){const run=()=>REDRAW.forEach(f=>f());const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',run);
+  new MutationObserver(run).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});})();
+function segGroup(sel,cb){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>{$$(sel+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b);}));}
+/* motion: GSAP player (play/pause, replay, scrub, play once on first view). Falls back to static drawings when GSAP is missing. */
+const HAS_GSAP=typeof gsap!=='undefined', RMOT=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function makePlayer(host){
+  if(!HAS_GSAP){host.hidden=true;return null;}
+  host.classList.add('player');
+  host.innerHTML=`<button type="button" class="btn primary" data-a="pp">▶ Play</button><button type="button" class="btn" data-a="rp">↺ Replay</button><input type="range" min="0" max="1000" value="0" aria-label="Scrub through the animation"><span class="clock mono num"></span>`;
+  const pp=host.querySelector('[data-a="pp"]'),rp=host.querySelector('[data-a="rp"]'),sc=host.querySelector('input'),ck=host.querySelector('.clock');
+  const P={tl:null,onUpdate:null,
+    btn(){const on=P.playing();pp.textContent=on?'❚❚ Pause':'▶ Play';pp.setAttribute('aria-label',on?'Pause':'Play');},
+    clock(t){ck.textContent=t;},
+    playing(){return !!P.tl&&!P.tl.paused()&&P.tl.progress()<1;},
+    tick(){if(!P.tl)return;sc.value=Math.round(P.tl.progress()*1000);P.onUpdate&&P.onUpdate(P.tl.time());},
+    load(tl,o={}){
+      if(P.tl)P.tl.kill();P.tl=tl;tl.pause();
+      tl.eventCallback('onUpdate',P.tick);tl.eventCallback('onComplete',P.btn);
+      const at=o.at===undefined?(RMOT?'end':'start'):o.at;
+      if(at==='end')tl.progress(1,true);else if(typeof at==='number')tl.seek(Math.min(at,tl.duration()),true);else tl.progress(0,true);
+      P.tick();if(o.play&&!RMOT&&tl.progress()<1)tl.play();P.btn();},
+    autoplay(target){if(RMOT||!('IntersectionObserver' in window))return;
+      const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();if(P.tl&&P.tl.progress()===0){P.tl.play();P.btn();}}},{threshold:.4});io.observe(target);}};
+  pp.addEventListener('click',()=>{const t=P.tl;if(!t)return;if(t.progress()===1)t.restart();else t.paused()?t.play():t.pause();P.btn();});
+  rp.addEventListener('click',()=>{if(P.tl){P.tl.restart();P.btn();}});
+  sc.addEventListener('input',()=>{const t=P.tl;if(!t)return;t.pause();t.progress(sc.value/1000);P.tick();P.btn();});
+  return P;
+}
+
+const MODS=[
+ {part:'The system',n:1,t:'Why the Box Won',u:'m1.html',d:'From sacks and slings to the standard box, and what it did to the cost of trade.',k:['quay race','freight in shop prices','trade lanes']},
+ {part:'The system',n:2,t:'Chokepoints',u:'m2.html',d:'Canals and straits, the shocks since 2020, and what a detour costs a shipper.',k:['route finder','disruption timeline','safety stock']},
+ {part:'The hardware',n:3,t:'The Ship',u:'m3.html',d:'How big ships got, what limits them, and why speed is a fuel decision.',k:['size vs locks','hull explorer','own or charter']},
+ {part:'The hardware',n:4,t:'Stow the Bay',u:'m4.html',d:'Bay, row and tier, and a stowage plan to fix before the ship sails.',k:['slot explorer','bay puzzle','planning messages']},
+ {part:'The hardware',n:5,t:'The Box',u:'m5.html',d:'Markings and check digits, box types, verified weights and safe packing.',k:['check digit','weigh-out vs cube-out','VGM','floor loading']},
+ {part:'The hardware',n:6,t:'Ports and Terminals',u:'m6.html',d:'Why berth queues explode, how a yard works, and who pays when boxes wait.',k:['berth queue','terminal plan','demurrage and detention']},
+ {part:'The business',n:7,t:'The Price of a Box',u:'m7.html',d:'Where freight rates come from: costs, cycles, contracts and the spot market.',k:['voyage cost model','spot vs contract','Suez vs Cape']},
+ {part:'The business',n:8,t:'Who Runs the Ships',u:'m8.html',d:'Concentration, the 2025 alliances, vessel sharing and the regulators.',k:['merger simulator','alliances','vessel sharing']},
+ {part:'The business',n:9,t:'Paper and Carbon',u:'m9.html',d:'Incoterms, bills of lading going electronic, and the carbon rules.',k:['Incoterms','eBL race','CII rating']},
+ {part:'Final game',n:10,t:'Run the Loop',u:'m10.html',d:'Run a Shanghai–Rotterdam service for eight quarters of shocks and try to hit five objectives.',k:['8 quarters','random events','5 objectives']},
+];
+const tagFor=n=>{const serial=String(n).padStart(2,'0')+'0000';return `XCSU ${serial}<b>${isoCheck('XCSU'+serial)}</b>`;};
+const parts=[...new Set(MODS.map(m=>m.part))];
+$('#mods').innerHTML=parts.map(p=>`<section class="part"><h2>${p}</h2><div class="grid">${MODS.filter(m=>m.part===p).map(m=>`
+  <a class="mod${m.n===10?' cap':''}" href="${m.u}">
+    <span class="tag"><span class="box">${tagFor(m.n)}</span><span>${m.n===10?'Final game':'Module '+m.n}</span></span>
+    <h3>${m.t}</h3><p>${m.d}</p><ul>${m.k.map(k=>`<li>${k}</li>`).join('')}</ul></a>`).join('')}</div></section>`).join('');
+$('#path').innerHTML=MODS.map(m=>`<a href="${m.u}">${m.n===10?'Final game':m.n+' · '+m.t}</a>`).join('');
+
+</script>

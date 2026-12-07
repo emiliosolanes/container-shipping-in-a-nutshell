@@ -1,0 +1,88 @@
+<title>Chokepoints</title>
+<div class="shell" data-module="02">
+  <nav class="rail" aria-label="Lessons">
+    <div class="kicker">Module 2 · Lanes and chokepoints</div>
+    <a class="home-link" href="index.html">← All modules</a>
+    <ol>
+      <li><a class="l" href="#hook"><span class="label">Close a strait</span><span class="short">Intro</span></a></li>
+      <li><a class="l" href="#l1"><span class="label">Five narrow places</span><span class="short">1</span></a></li>
+      <li><a class="l" href="#l2"><span class="label">Six years of shocks</span><span class="short">2</span></a></li>
+      <li><a class="l" href="#l3"><span class="label">What disruption costs a shipper</span><span class="short">3</span></a></li>
+      <li><a class="l" href="#deeper"><span class="label">Go deeper</span><span class="short">Sources</span></a></li>
+    </ol>
+  </nav>
+  <main>
+    <section class="hero lesson" id="hook">
+      <div class="eyebrow">Container shipping course · Module 2</div>
+      <h1>Chokepoints</h1>
+      <p class="lede" style="max-width:62ch">Most long-haul container routes squeeze through a handful of canals and straits. When one closes, ships do not stop. They go the long way round, and that absorbs ships, time and fuel across the whole network. Pick a trade, close a passage, and see what happens.</p>
+      <div class="panel">
+        <div class="panel-head"><h3>Route finder</h3><span class="hint">Distances follow simplified waypoints · approximate</span></div>
+        <div class="seg" role="group" aria-label="Trade" id="pairSeg"></div>
+        <div class="tools" id="closeTools"></div>
+        <div id="routePlayer"></div>
+        <div class="svgwrap" id="map"></div>
+        <div class="controls"><div class="ctl"><label for="kn">Service speed <output id="o-kn"></output></label><input type="range" id="kn" min="12" max="22" step="0.5" value="16"></div></div>
+        <div class="readout" id="routeOut"></div>
+        <p class="status" id="routeNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="l1">
+      <div class="tag"><span class="box" data-cn="1"></span><span>Lesson 1 · 10 min</span></div>
+      <h2>Five narrow places</h2>
+      <div class="prose"><p>A handful of passages carry a large share of the world’s seaborne trade. Each has its own risk: canals can be blocked or run short of water, and straits can become war zones. Tap one for its profile.</p></div>
+      <div class="panel">
+        <div class="seg" role="group" aria-label="Chokepoint" id="cpSeg"></div>
+        <div class="two">
+          <div class="prose" id="cpText"></div>
+          <div class="readout" id="cpFacts" style="align-self:start"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lesson" id="l2">
+      <div class="tag"><span class="box" data-cn="2"></span><span>Lesson 2 · 10 min</span></div>
+      <h2>Six years of shocks</h2>
+      <div class="prose"><p>Before 2020, the industry thought of disruption as rare and local. Since then, it has had to deal with one shock after another, often several at once. Tap an event on the timeline.</p></div>
+      <div class="panel">
+        <div class="svgwrap" id="timeline"></div>
+        <div class="status" id="evNote"></div>
+      </div>
+      <div class="callout"><strong>The common thread</strong><p>Almost every shock worked the same way: ships or boxes got stuck somewhere, effective capacity fell, and spot rates jumped far more than costs. When the bottleneck cleared, the capacity came back all at once and rates fell. Module 7 puts numbers on this.</p></div>
+    </section>
+
+    <section class="lesson" id="l3">
+      <div class="tag"><span class="box" data-cn="3"></span><span>Lesson 3 · 10 min</span></div>
+      <h2>What disruption costs a shipper</h2>
+      <div class="prose">
+        <p>For an importer, a longer route is only part of the problem. The bigger cost is uncertainty. If a shipment might arrive anywhere between 30 and 50 days, you have to hold extra stock to avoid running out, and that stock ties up cash and warehouse space.</p>
+        <p>The usual rule of thumb sets safety stock in proportion to how much transit time varies. Move the sliders to see how a Red Sea–style diversion changes an importer’s stock.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Safety stock for one product line</h3><span class="hint">Textbook formula, simplified</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="dem">Sales, boxes’ worth per week <output id="o-dem"></output></label><input type="range" id="dem" min="1" max="40" value="10"></div>
+          <div class="ctl"><label for="lt">Average transit, days <output id="o-lt"></output></label><input type="range" id="lt" min="20" max="60" value="35"></div>
+          <div class="ctl"><label for="sd">Transit variability (± days, one standard deviation) <output id="o-sd"></output></label><input type="range" id="sd" min="1" max="15" value="3"></div>
+          <div class="ctl"><label for="val">Value of goods per box <output id="o-val"></output></label><input type="range" id="val" min="20000" max="300000" step="5000" value="80000"></div>
+          <div class="ctl"><span class="lbl">Service level</span><div class="seg" role="group" aria-label="Service level" id="slSeg"><button type="button" data-z="1.28" aria-pressed="false">90%</button><button type="button" data-z="1.65" aria-pressed="true">95%</button><button type="button" data-z="2.33" aria-pressed="false">99%</button></div></div>
+        </div>
+        <div class="readout" id="ssOut"></div>
+        <div class="svgwrap" id="ssBar"></div>
+        <p class="status" id="ssNote"></p>
+      </div>
+    </section>
+
+    <section class="lesson" id="deeper">
+      <h2>Go deeper</h2>
+      <ul class="sources">
+        <li><a href="https://unctad.org/topic/transport-and-trade-logistics/review-of-maritime-transport" target="_blank" rel="noopener">UNCTAD Review of Maritime Transport</a>: yearly chapters on chokepoints and disruption.</li>
+        <li><a href="https://portwatch.imf.org" target="_blank" rel="noopener">IMF PortWatch</a>: free daily transit counts for the main chokepoints, from satellite ship tracking.</li>
+        <li><a href="https://www.suezcanal.gov.eg" target="_blank" rel="noopener">Suez Canal Authority</a> and <a href="https://pancanal.com" target="_blank" rel="noopener">Panama Canal Authority</a>: transit rules, draft limits and tolls.</li>
+      </ul>
+      <p class="fine">Content written for this course. Distances are computed along simplified waypoints and are within a few percent of published sea distances.</p>
+    </section>
+  </main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
